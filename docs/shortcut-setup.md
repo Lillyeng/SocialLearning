@@ -11,7 +11,7 @@ If  Clipboard  contains  social-learning-unlock
      Text: done
      Copy to Clipboard
 Otherwise
-     Open URLs: https://claude.ai/artifact/Ps67wtaXiHdJBYy5qc4Mbg#instagram
+     Open URLs: https://lillyeng.github.io/SocialLearning/#instagram
 End If
 ```
 
