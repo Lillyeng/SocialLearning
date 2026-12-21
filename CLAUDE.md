@@ -55,9 +55,14 @@ tools/add-thinking-counts.js  Adds e (king escape squares) and k (checks availab
 tests/verify-math.js      Checks 4,000 generated math problems and their worked solutions.
 tests/test_ui.py          Headless Chromium: walks every Italian/theory prompt (hint → reveal → accept),
                           checks every gate link, checks the piano play step.
-dist/index.html           The built page. Publish it together with dist/thumb.png (publish from files):
-                          <link rel="artifact-thumbnail" href="thumb.png"> in the head names the preview
-                          image, and it only works when the page is published as files.
+dist/index.html           The built page, published in two places:
+                          1. GitHub Pages, https://lillyeng.github.io/SocialLearning/ (the main link):
+                             .github/workflows/pages.yml rebuilds and deploys on every push to main.
+                             Open Graph tags in src/index.html give it its link preview (absolute URLs).
+                          2. The Claude artifact (claude.ai/artifact/Ps67wtaXiHdJBYy5qc4Mbg): publish
+                             dist/index.html + dist/thumb.png as files. <link rel="artifact-thumbnail">
+                             is its preview; signed-in viewers' progress syncs via its database.
+                          Outside Claude, window.claude is absent and progress lives in localStorage only.
 docs/                     Setup guide, course notes, roadmap.
 ```
 
