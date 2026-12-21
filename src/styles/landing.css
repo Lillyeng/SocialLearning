@@ -1,7 +1,4 @@
 .land{padding-top:10px;padding-bottom:60px}
-.lh{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,8.5vw,40px);font-weight:700;line-height:1.06;letter-spacing:-.015em;margin:6px 0 10px}
-.lsub{color:var(--mute);font-size:17px;margin:0 0 20px}
-.note{background:var(--hibg);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
 .lsteps{list-style:none;padding:0;margin:0 0 20px;counter-reset:st}
 .lsteps>li{counter-increment:st;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
 .lsteps h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:12px}

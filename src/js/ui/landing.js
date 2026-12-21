@@ -1,7 +1,6 @@
 /* ================= Landing (#start) ================= */
 /* First-time setup: pick a task, add the shortcut, make it run when Instagram opens,
    then go straight to a puzzle in that task. Shown at #start, and on a first visit with no hash. */
-const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function landing(){view="start";chrome();
   const main=Object.keys(TR).filter(k=>!TR[k].old);
   if(!main.includes(track))track=main[0];
@@ -9,7 +8,7 @@ function landing(){view="start";chrome();
    <div class="hero-txt">
     <div class="hero-brand"><span class="hero-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1593e0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></span>Social Learning</div>
     <h2>One quick puzzle before Instagram.</h2>
-    <p>Work it out, then scroll, or keep going on your learning path.</p>
+    <p>Solve the puzzle to unlock the scroll — or keep learning and scroll later.</p>
     <div class="hero-chips">${main.map(k=>`<span>${TR[k].name}</span>`).join("")}</div>
    </div>
    <figure class="demo" aria-label="Example: an Italian puzzle before Instagram, answered correctly">
@@ -19,9 +18,6 @@ function landing(){view="start";chrome();
    </figure>
   </div></section>
   <div class="wrap land">
-   <h2 class="lh">Finally use social media for good!</h2>
-   <p class="lsub">Before you start doom scrolling, solve a quick puzzle to unlock your feed.</p>
-   ${isIOS()?"":`<p class="note">The shortcut is for iPhone: open this page there to set it up. On Android, see <b>Stuck?</b> at the bottom. Or <a href="#${track}">try the lessons here</a>.</p>`}
    <ol class="lsteps">
     <li><h3>Pick your task</h3>
      <div class="tasks" id="tasks">${main.map(k=>`<button data-t="${k}" class="${k===track?"sel":""}" aria-pressed="${k===track}"><b>${TR[k].name}</b><span>${TR[k].intro}</span></button>`).join("")}</div>
