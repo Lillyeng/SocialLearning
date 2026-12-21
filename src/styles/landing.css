@@ -19,3 +19,24 @@
 #first{margin:0 0 14px;min-height:58px;padding:0 14px;text-align:center}
 .skip{text-align:center;font-size:15px;margin:0 0 10px}.skip a{color:var(--mute)}
 .setlink{display:inline-block;margin:0 0 6px;font-weight:700;color:var(--acc)}
+/* Hero: the link-preview card, as the top of the landing page */
+.hero{background:var(--grad);color:#fff;padding:28px 0 32px;margin-top:-1px}
+.hero-in{max-width:1000px;margin:0 auto;padding:0 20px;display:grid;gap:26px;align-items:center}
+.hero-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.hero-logo{width:36px;height:36px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.hero h2{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,9vw,56px);font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:18px 0 12px;color:#fff}
+.hero p{margin:0;font-size:17px;opacity:.95;max-width:30em}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-chips span{background:rgb(255 255 255/.18);border:1.5px solid rgb(255 255 255/.45);border-radius:10px;padding:4px 11px;font-size:14px;font-weight:700}
+.demo{margin:0 auto;width:100%;max-width:380px;background:#fff;color:#14181f;border-radius:22px;box-shadow:0 18px 44px rgb(4 50 90/.32);overflow:hidden}
+.demo-top{padding:16px 20px 0;font-weight:800;font-size:14px;color:#5b6472}
+.demo-q{padding:10px 20px 16px}
+.demo-q small{display:block;color:#5b6472;font-size:13px;font-weight:700}
+.demo-q b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px}
+.demo-in{border:2px solid #e1e6ed;border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700}
+.demo-ok{background:#d8f5e8;padding:14px 20px 18px}
+.demo-ok strong{display:flex;align-items:center;gap:6px;color:#13865f;font-size:16px}
+.demo-ok svg{width:18px;height:18px;flex:none}
+.demo-btn{margin-top:12px;background:#1aa874;color:#fff;border-radius:12px;text-align:center;padding:11px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #157a59}
+.hero+.land{padding-top:26px}
+@media (min-width:860px){.hero{padding:56px 0 60px}.hero-in{grid-template-columns:minmax(0,1fr) 380px;gap:56px}}
