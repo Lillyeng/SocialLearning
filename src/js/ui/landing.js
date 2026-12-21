@@ -7,7 +7,7 @@ function landing(){view="start";chrome();
   if(!main.includes(track))track=main[0];
   $("view").innerHTML=`<div class="wrap land">
    <h2 class="lh">Finally, use social media for good!</h2>
-   <p class="lsub">Before your phone lets you doomscroll, you have to do that thing you've been putting off.</p>
+   <p class="lsub">Before you start doom scrolling, solve a quick puzzle to unlock your feed.</p>
    ${isIOS()?"":`<p class="note">The shortcut is for iPhone: open this page there to set it up. On Android, see <b>Stuck?</b> at the bottom. Or <a href="#${track}">try the lessons here</a>.</p>`}
    <ol class="lsteps">
     <li><h3>Pick your task</h3>
