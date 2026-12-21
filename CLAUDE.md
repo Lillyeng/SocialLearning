@@ -36,12 +36,12 @@ describe its structure. Until then, the current theory course is our own sequenc
 
 ```
 src/index.html            Page shell: head, markup, and /*@include <path>*/ lines for every module.
-src/styles/*.css          base, header, path (home), lesson, boards (chess/staff), result.
+src/styles/*.css          base, header, path (home), landing, lesson, boards (chess/staff), result.
 src/js/data/              setup (PUZ slot, APPS, C/T builders), italian, theory, chess, read,
                           drill-languages, tracks (TR registry).
 src/js/engine/            state (S, save, db sync, helpers like $ and esc), lesson (start/next/idea/
                           correct/hint/reveal/finish).
-src/js/ui/                routing (hash, tabs), icons (IC), home (the path view).
+src/js/ui/                routing (hash, tabs), icons (IC), home (the path view), landing (#start setup).
 src/js/kinds/             typed, reading, play (piano/violin), chess, math, drills (old language tracks).
 src/js/boot.js            Clipboard unlock handler and startup.
 src/thumbnail.html        Design of the 1200×630 link-preview image. `npm run thumbnail` renders it
@@ -93,6 +93,9 @@ Build and test: `npm install && npm run build && npm run test:math && npm run te
   - `KINDS.ty` (typed prompts), `KINDS.rm` (reading music), `KINDS.ch` (chess), `KINDS.ma` (math),
     `KINDS.lw1…lrd` (old language drills). Each kind has `make(unit, track, lessonIndex, quick)` and `render(item, el, unit)`.
   - Engine: `start()`, `next()`, `idea()`, `correct()`, `hint()`, `reveal()`, `finish()`.
+- **Landing (`#start`)**: pick a task, add the shortcut, set the automation, then "I'm set up" goes to
+  `#instagram-<track>`. Shown at `#start`, and on a first visit (no hash, nothing in localStorage).
+  Returning visitors with no hash get their learning path as before.
 - **Routing is by URL hash only**: `#<app>-<track>`, e.g. `#instagram-chess`. A hash with an app name
   means gate mode: one question, then "Continue to Instagram" / "Go to my learning path".
   `#instagram` alone uses the track the person last picked (saved in localStorage `gate_track`).
