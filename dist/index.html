@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Learning</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A learning app that opens in front of social media, built on the thinking method: each lesson shows one idea, then asks questions you have to reason your way to, with hints that guide your thinking instead of giving the answer. Tracks for Italian (typed sentences built from patterns), music theory with piano diagrams, reading music on engraved staves, and chess checkmates where you count escape squares first. Unit-by-unit paths with XP and a daily streak, like a language app crossed with a mindful app blocker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.1/assets/chessground.cburnett.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0f1218);--card:light-dark(#ffffff,#1a1e26);--line:light-dark(#e1e6ed,#2c323d);--soft:light-dark(#f6f8fb,#222833);--grad:linear-gradient(135deg,#4fd0ff 0%,#1593e0 72%);--ink:light-dark(#16181d,#f1efe9);--mute:light-dark(#6a6f7a,#9aa0ab);--acc:#1593e0;--red:#e5484d;--ok:#1f9d74;--okbg:light-dark(#e3f5ee,#123328);--nobg:light-dark(#fde8e5,#3a1a17);--hibg:light-dark(#fff4d6,#33290f);--hi:light-dark(#9a6400,#f2b84b);--gold:#f2a516;--focus:#3d6bff;--tc:#ef4f3f;--tcd:#c23a2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.02em}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;flex:none}
+.bar h1{font-size:19px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px}
+.chip.fire{color:#f76b15}.chip.xp{color:#d98e04}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;max-width:560px;margin:0 auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:42px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;padding:0 14px}
+.tabs button.sel{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tabs .sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+</style>
+<header class="bar"><div class="wrap">
+  <div class="logo" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></div>
+  <h1 id="title">Social Learning</h1>
+  <span class="chip fire" title="Day streak"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5A2.5 2.5 0 0 0 13 12c1.7 0 2.5-1.5 2.2-3.5C18 10.5 19 13 19 15a7 7 0 0 1-14 0c0-4 4-6.5 7-13z"/></svg><span id="streak">0</span></span>
+  <span class="chip xp" title="Total XP"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="xp">0</span></span>
+</div></header>
+<nav class="tabs" id="tabs" aria-label="What you're learning"></nav>
+
+<main id="view"></main>
+
+<style>
+.intro{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.3;margin:2px 0 16px;letter-spacing:-.01em}
+.intro small{display:block;font:500 14px/1.5 "Plus Jakarta Sans",sans-serif;color:var(--mute);margin-top:6px;letter-spacing:0}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.goal b{font-size:15px}.goal small{display:block;color:var(--mute);font-size:13px}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .4s}
+.cta{width:100%;min-height:54px;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;box-shadow:0 4px 0 var(--tcd);margin-bottom:22px}
+.cta:active{transform:translateY(2px);box-shadow:0 2px 0 var(--tcd)}
+.unit{margin-bottom:26px}
+.uh{background:var(--grad);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 0 var(--tcd)}
+.uh small{font-size:13px;font-weight:700;opacity:.85}
+.uh h3{font-size:20px;margin:2px 0}
+.uh p{margin:0;font-size:14px;opacity:.92}
+.unit.locked .uh{background:var(--line);color:var(--mute);box-shadow:none}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0 4px}
+.node{width:68px;height:62px;border-radius:50%;display:grid;place-items:center;padding:0;position:relative;background:var(--grad);color:#fff;box-shadow:0 6px 0 var(--tcd)}
+.node.done{background:var(--gold);box-shadow:0 6px 0 #c4820b}
+.node.lock{background:var(--line);color:var(--mute);box-shadow:0 6px 0 light-dark(#cfc9bd,#22252b);cursor:default}
+.node.cur{outline:5px solid color-mix(in srgb,var(--tc) 30%,transparent);outline-offset:4px}
+.node .pop{position:absolute;top:50%;left:calc(100% + 12px);transform:translateY(-50%);background:var(--card);color:var(--tc);border:2px solid var(--line);border-radius:10px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.node svg{width:28px;height:28px}
+.mastered{background:var(--okbg);border:1px solid var(--ok);border-radius:16px;padding:14px 16px;margin-bottom:18px;color:var(--ok);font-weight:700}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0 40px}
+.setup h3{font-size:17px}
+.setup p{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:42px;background:var(--soft);border:1px solid var(--line);padding:0 12px;font-weight:600;font-size:14px}
+.pick button.sel{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.linkbox{margin-top:12px;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.linkbox code{font-weight:800;overflow-wrap:anywhere}
+.setup ol{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+.sync{font-size:13px;color:var(--mute);margin-top:12px}
+.steps3{margin:12px 0 10px;padding-left:22px;font-size:15px;color:var(--ink)}.steps3 li{margin-bottom:12px;padding-left:4px}.steps3 b{font-weight:700}
+.cta.sc{margin:10px 0 6px;min-height:50px;font-size:16px}
+.soon{color:var(--mute)}
+.tips{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px;font-size:14px}.tips summary{cursor:pointer;font-weight:700;min-height:32px}.tips p{color:var(--mute);margin:6px 0}.tips code{overflow-wrap:anywhere}
+.instr{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px}.instr b{font-size:15px}
+.play{margin-top:14px}.play svg{display:block;width:100%;max-width:460px;margin:0 auto;touch-action:manipulation}.play [data-m]{cursor:pointer}
+.vio{max-width:300px!important}
+</style>
+
+<style>
+.lesson{max-width:560px;margin:0 auto;padding:6px 16px 190px}
+.lhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.x{width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--mute)}
+.lbar{flex:1;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.lbar i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .35s}
+.kind{font-size:22px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.idea .lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--tc);margin-bottom:10px}
+.idea .lab svg{width:18px;height:18px}
+.idea h2{font-family:Fraunces,Georgia,serif;font-size:clamp(26px,7vw,32px);font-weight:700;line-height:1.12;letter-spacing:-.015em;margin-bottom:12px}
+.idea p{font-size:17px;line-height:1.6;margin:0 0 12px}
+.idea p:last-child{margin-bottom:0}
+.idea.rem{background:var(--soft)}
+.idea.rem h2{font-size:22px}
+.ex{display:grid;gap:8px;margin:16px 0 4px}
+.ex div{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:17px;font-weight:600}
+.ex span:nth-child(2){color:var(--mute);text-align:center}
+.ex span:last-child{font-weight:800}
+.ex mark{background:color-mix(in srgb,var(--tc) 18%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.think{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.piano{display:block;width:100%;max-width:340px;margin:16px auto 4px}
+.prompt{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 14px}
+.prompt small{display:block;color:var(--mute);font-size:13px;font-weight:700;margin-bottom:6px}
+.prompt .word{font-size:clamp(24px,6.6vw,32px);font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.2}
+.in{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:20px;font-weight:700;margin-top:14px}
+.in:disabled{opacity:1;color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.keys button{min-height:46px;padding:0;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;font-weight:800}
+.keys .w2{grid-column:span 2}
+.choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.choices.two{grid-template-columns:1fr 1fr;gap:10px}
+.choices.nums{grid-template-columns:repeat(5,minmax(0,1fr))}
+.choices button,.tile{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;min-height:54px;padding:4px 8px;font-weight:700;line-height:1.25}
+.choices button.chosen{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 12%,var(--card))}
+.passage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:17px;line-height:1.65;margin-bottom:14px}
+.q2{font-weight:800;margin:0}
+.answer{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin:14px 0}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{min-height:46px;padding:0 14px;font-weight:600}
+.tile.used{visibility:hidden}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));z-index:6}
+.foot .in2{max-width:560px;margin:0 auto}
+.foot.good{background:var(--okbg);border-color:transparent}
+.foot.bad{background:var(--nobg);border-color:transparent}
+.foot.hint{background:var(--hibg);border-color:transparent}
+.fb{font-weight:800;font-size:18px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.fb svg{width:22px;height:22px}
+.foot.good .fb{color:var(--ok)}.foot.bad .fb{color:var(--red)}.foot.hint .fb{color:var(--hi)}
+.fd{margin:0 0 12px;font-size:15px;line-height:1.5}
+.fd b{font-weight:800}
+.check{width:100%;min-height:54px;border-radius:14px;background:var(--ok);color:#fff;font-size:17px;box-shadow:0 4px 0 #157a59}
+.check:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.foot.bad .check{background:var(--red);box-shadow:0 4px 0 #b23426}
+.foot.hint .check{background:#d48a00;box-shadow:0 4px 0 #9a6400}
+.foot.idea-foot .check{background:var(--grad);box-shadow:0 4px 0 var(--tcd)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,420px);margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgb(0 0 0/.25)}
+.sq{aspect-ratio:1;min-height:0;padding:0;border-radius:0;position:relative;display:block}
+.sq.l{background:#f0d9b5}.sq.d{background:#b58863}
+.sq.l.sel,.sq.d.sel{background:#829769}
+.sq.l.mv,.sq.d.mv{background:#cdd26a}
+.sq.glow::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #e8a33d}
+.sq.tgt::before{content:"";position:absolute;inset:32%;border-radius:50%;background:#e8a33dcc}
+.sq piece{position:absolute;inset:0;background-size:cover;pointer-events:none}
+.sq .f,.sq .r{position:absolute;font-size:10px;font-weight:700;line-height:1;pointer-events:none}
+.sq .f{right:3px;bottom:2px}.sq .r{left:3px;top:3px}
+.sq.l .f,.sq.l .r{color:#b58863}.sq.d .f,.sq.d .r{color:#f0d9b5}
+.staff{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:6px 0;max-width:400px;margin:0 auto}
+.staff svg{display:block;margin:0 auto}
+.cq{margin-top:14px}
+.cq p{font-weight:800;margin:0}
+</style>
+
+<style>
+.result{max-width:560px;margin:0 auto;padding:30px 16px 60px;text-align:center}
+.badge{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--gold);color:#fff;box-shadow:0 6px 0 #c4820b}
+.badge svg{width:48px;height:48px}
+.result h2{font-size:30px}
+.result p{color:var(--mute);margin:6px 0 20px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tiles div{border:2px solid var(--line);border-radius:14px;padding:10px 4px;background:var(--card)}
+.tiles b{display:block;font-size:24px;font-weight:800}
+.tiles span{font-size:12px;color:var(--mute);font-weight:700}
+.btn2{width:100%;min-height:52px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);margin-top:10px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700}
+a.cta{display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;margin-bottom:0}
+</style>
+
+<script>
+{
+/* ================= Course data ================= */
+const PUZ=[[{"f":"7k/R7/8/8/8/8/8/1R4K1","s":["b1b8"],"e":1,"k":3},{"f":"6k1/5ppp/8/8/8/8/5PPP/4Q1K1","s":["e1e8"],"e":2,"k":1},{"f":"k7/8/1K6/8/8/8/8/7R","s":["h1h8"],"e":1,"k":2},{"f":"7k/8/6K1/8/8/8/1Q6/8","s":["b2b8","b2g7"],"e":1,"k":13},{"f":"6k1/5ppp/8/8/8/8/5PPP/R5K1","s":["a1a8"],"e":2,"k":1},{"f":"6k1/Q7/8/3R4/8/8/4K3/8","s":["d5d8"],"e":2,"k":8},{"f":"k7/pp6/8/8/Q4B2/8/4K3/8","s":["a4e8"],"e":0,"k":2},{"f":"k7/pp6/8/8/Q7/6P1/2P5/3K4","s":["a4e8"],"e":1,"k":2},{"f":"2k5/1p1p4/8/Q5B1/8/2K5/8/8","s":["a5d8"],"e":1,"k":4},{"f":"k7/4R3/8/2R5/8/8/P4PK1/8","s":["c5c8"],"e":1,"k":4},{"f":"3k4/1R1p3Q/4p3/8/1K6/6P1/3P4/8","s":["h7d7"],"e":2,"k":7},{"f":"3k4/3pp3/3Q4/8/8/8/8/4K3","s":["d6b8"],"e":2,"k":5},{"f":"6k1/2R5/8/8/8/2PR4/7P/3K4","s":["d3d8"],"e":2,"k":4},{"f":"2k5/1ppp4/8/5R2/8/8/8/5K2","s":["f5f8"],"e":2,"k":1},{"f":"6k1/5ppp/8/8/8/3K1R2/1Q1P1P2/8","s":["b2b8"],"e":2,"k":2},{"f":"4k3/3ppp2/8/8/6R1/8/2P3N1/6K1","s":["g4g8"],"e":2,"k":1},{"f":"3k4/2pp4/8/8/6K1/Q1P5/8/8","s":["a3f8"],"e":2,"k":3},{"f":"5k2/5pp1/6p1/8/K2Q4/P6P/8/8","s":["d4d8"],"e":3,"k":5},{"f":"2k5/1ppp4/8/Q7/8/K5P1/1P6/8","s":["a5a8"],"e":2,"k":2},{"f":"3k4/2ppp3/8/8/8/7K/1P3RP1/8","s":["f2f8"],"e":2,"k":1},{"f":"6k1/6pp/7p/8/5Q2/8/5K2/2R5","s":["c1c8"],"e":1,"k":5},{"f":"k7/pp6/8/8/8/1P5R/8/5K2","s":["h3h8"],"e":1,"k":1},{"f":"k7/pp6/8/8/8/8/P3Q3/5K2","s":["e2e8"],"e":1,"k":1},{"f":"2k5/Q1pp4/8/8/8/1P5P/3K4/8","s":["a7a8"],"e":1,"k":5},{"f":"4k3/4p3/8/5B2/2Q5/6K1/8/8","s":["c4g8"],"e":2,"k":8},{"f":"k7/p7/Q7/8/8/8/4K3/8","s":["a6c8"],"e":1,"k":4},{"f":"7k/6pp/8/8/7Q/5K2/8/8","s":["h4d8"],"e":1,"k":2},{"f":"3k4/3pp3/8/1Q6/K7/8/8/8","s":["b5b8"],"e":3,"k":4},{"f":"3k4/3pp3/8/4Q3/8/7P/1K6/8","s":["e5b8"],"e":2,"k":5},{"f":"1k6/1p5Q/8/8/4B3/4K3/8/8","s":["h7b7"],"e":3,"k":5},{"f":"1k6/ppp5/8/8/3K4/5Q2/8/8","s":["f3f8"],"e":2,"k":2},{"f":"6k1/6pp/B7/8/8/7K/2P2P2/4Q3","s":["e1e8"],"e":3,"k":3},{"f":"4k3/3ppp2/6R1/8/8/8/8/1K6","s":["g6g8"],"e":2,"k":1},{"f":"2k5/1ppp4/8/R7/8/6P1/2P5/3K4","s":["a5a8"],"e":2,"k":1},{"f":"5k2/5pp1/5p2/8/3Q4/8/K7/8","s":["d4d8"],"e":3,"k":4}],[{"f":"6rk/6pp/8/6N1/8/8/8/6K1","s":["g5f7"],"e":0,"k":1},{"f":"7k/7p/8/8/8/1B1P4/7P/4B1K1","s":["e1c3"],"e":1,"k":1},{"f":"k7/p4B2/pQ6/8/8/5P2/P2K4/8","s":["f7d5"],"e":0,"k":6},{"f":"k7/pp1p4/N1N5/8/8/2P5/8/5K2","s":["a6c7"],"e":0,"k":1},{"f":"k7/2Q5/8/8/p1B5/P1K5/2P2P2/8","s":["c4d5"],"e":0,"k":8},{"f":"2k5/1p5B/3Q4/8/5K2/3P4/P3P3/8","s":["h7f5"],"e":0,"k":9},{"f":"kn2N3/pp6/6B1/8/5K2/8/6P1/8","s":["e8c7"],"e":0,"k":1},{"f":"k3B2Q/p7/8/8/8/8/P7/6K1","s":["e8c6"],"e":2,"k":8},{"f":"7k/7p/7p/b7/2Q4B/P1P5/5K1P/8","s":["h4f6"],"e":1,"k":4},{"f":"k7/2Q4B/1p6/8/K7/8/2P5/8","s":["h7e4"],"e":0,"k":7},{"f":"7k/6p1/6p1/7N/8/P4P2/7Q/6K1","s":["h5f6"],"e":2,"k":5},{"f":"7k/7p/6Q1/8/4p3/P1P1B3/1P6/6K1","s":["e3d4"],"e":0,"k":6},{"f":"1QNk4/2p1p3/8/8/8/2P5/6K1/8","s":["c8b6"],"e":2,"k":5},{"f":"N3k3/3p4/5Q2/8/4p3/8/2P5/4K3","s":["a8c7"],"e":0,"k":9},{"f":"kn6/pp6/8/3N4/8/8/4K1PP/8","s":["d5c7"],"e":0,"k":2},{"f":"7k/7p/6Qp/8/2K5/3P4/7B/8","s":["h2e5"],"e":0,"k":6},{"f":"2Q5/k7/1p6/8/K7/2N5/7P/8","s":["c3b5"],"e":0,"k":7},{"f":"7k/5Q2/8/1p6/8/8/P1P1K2P/4B3","s":["e1c3"],"e":0,"k":8},{"f":"7k/5Q2/6p1/B7/K7/1P6/8/8","s":["a5c3"],"e":0,"k":7},{"f":"kb6/p2B4/8/8/8/2P3PN/8/4K3","s":["d7c6"],"e":1,"k":1},{"f":"4k3/5p2/3Q4/8/6p1/P7/2BK4/8","s":["c2a4"],"e":0,"k":9},{"f":"k7/p2B4/3B4/5n2/8/4P3/P4P2/K7","s":["d7c6"],"e":1,"k":1},{"f":"k3N3/p7/p7/3b4/8/1Q3P2/2P5/7K","s":["e8c7"],"e":0,"k":4},{"f":"k2B2Q1/1p6/8/8/8/7P/PP3K2/8","s":["d8b6"],"e":2,"k":7},{"f":"k7/p2N4/1p6/8/3p4/P7/8/5BK1","s":["f1g2"],"e":1,"k":2},{"f":"k7/p7/8/1Q6/2B5/P7/1K4PP/8","s":["c4d5"],"e":0,"k":6},{"f":"3N3k/7p/7p/8/4r3/8/P4PRP/6K1","s":["d8f7"],"e":0,"k":2},{"f":"k7/p2N4/8/8/2B5/4P3/8/2K5","s":["c4d5"],"e":1,"k":2},{"f":"7k/7p/7N/8/1K5n/B3P3/3PP3/8","s":["a3b2"],"e":1,"k":2},{"f":"R4N1k/7p/8/8/8/1P2K3/8/8","s":["f8e6"],"e":2,"k":4},{"f":"k2N1R2/1p1p4/8/8/5K2/2P5/1P6/8","s":["d8c6"],"e":2,"k":4},{"f":"k1b5/1p6/2N5/1N6/8/5K2/6PP/8","s":["b5c7"],"e":0,"k":1},{"f":"7k/7p/6p1/1p6/2B2B2/K7/2P5/8","s":["f4e5"],"e":1,"k":1},{"f":"1B5k/7p/8/8/8/3P4/6QK/8","s":["b8e5"],"e":0,"k":4},{"f":"7k/5B1p/7p/8/8/P6P/4K1P1/4B3","s":["e1c3"],"e":1,"k":1},{"f":"3N2nk/7p/8/6Q1/8/4P3/6PP/2K5","s":["d8f7"],"e":0,"k":5},{"f":"2k5/8/1Q1p4/8/8/P5P1/2B5/6K1","s":["c2f5"],"e":1,"k":8},{"f":"k7/p3b3/8/4B3/5K2/8/1P3PP1/1B6","s":["b1e4"],"e":1,"k":1},{"f":"7k/2p3pN/8/8/3K4/3P3Q/4P1P1/8","s":["h7f6"],"e":1,"k":4},{"f":"1R1N3k/7p/8/8/8/7P/6P1/2K5","s":["d8e6"],"e":2,"k":4},{"f":"7k/2b4p/7p/4N1R1/8/2P4P/1K1P4/8","s":["e5f7"],"e":0,"k":3},{"f":"k7/p2N4/8/8/8/8/4BPPP/3K4","s":["e2f3"],"e":1,"k":2},{"f":"k6n/pp6/N7/3N4/8/P4P2/2P4K/8","s":["d5c7"],"e":0,"k":3},{"f":"7k/7p/6Rp/4N3/8/KP6/P7/8","s":["e5f7"],"e":0,"k":2},{"f":"kN1R4/1p6/8/8/K7/5P1P/1P6/8","s":["b8c6"],"e":1,"k":3}],[{"f":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR","s":["h5f7"],"e":1,"k":3},{"f":"k7/pb4r1/1p6/8/N1N1Q3/P6P/7P/5K1B","s":["e4e8"],"e":1,"k":4},{"f":"3Q4/5Bk1/5ppp/3p3r/4B1B1/5P2/3P4/6K1","s":["d8g8"],"e":2,"k":4},{"f":"7k/4nBp1/3b4/8/4R3/4P3/3P1K2/1N6","s":["e4h4"],"e":1,"k":1},{"f":"7k/2N3pp/R6N/4p3/8/2Q1P3/P2K2P1/8","s":["a6a8"],"e":0,"k":2},{"f":"6k1/4B2p/1n6/3R2N1/8/P6P/P7/B5K1","s":["d5d8"],"e":0,"k":1},{"f":"3k4/1Rppp3/p7/3R3n/1B6/8/2PP2N1/1K6","s":["b7b8"],"e":2,"k":3},{"f":"k7/2B4b/qp6/8/Q7/4P1K1/3N4/N7","s":["a4a6"],"e":2,"k":4},{"f":"3kN3/2pp2b1/4p3/7b/R4K2/B5P1/RP5P/8","s":["a4a8"],"e":2,"k":2},{"f":"k7/p3Pn2/6P1/8/8/1R2P1P1/6P1/5Q1K","s":["f1f3"],"e":0,"k":4},{"f":"2n3k1/5ppp/5Q2/8/1Pb5/KB5P/1P2P3/6N1","s":["f6d8"],"e":2,"k":3},{"f":"5k2/q3p3/3BB1p1/6p1/8/2P1PK2/2P1R3/7Q","s":["h1h8"],"e":2,"k":3},{"f":"1k5N/Rpp5/1Pb5/8/R7/P3KP2/7P/8","s":["a7a8"],"e":1,"k":3},{"f":"2k5/3pr3/2pB4/8/4N3/PR2NP2/8/5K2","s":["b3b8"],"e":1,"k":1},{"f":"3n3k/P3R2p/6p1/8/4B3/1P3R2/8/7K","s":["f3f8"],"e":1,"k":3},{"f":"4knN1/5p2/5Q2/1R6/K7/8/7P/4B3","s":["f6e7"],"e":1,"k":8},{"f":"2k5/1ppp4/3B4/5B2/4R3/K1P1P3/4B3/8","s":["e4e8"],"e":2,"k":2},{"f":"k1B5/3Q4/p1r5/8/6P1/B4PP1/8/5K2","s":["d7b7"],"e":1,"k":4},{"f":"7k/6pp/8/2P5/B6n/6P1/PNKR4/8","s":["d2d8"],"e":1,"k":1},{"f":"k7/PN6/1p1Q3p/8/p1K5/2P2P1P/6P1/8","s":["d6b8"],"e":2,"k":3},{"f":"5k2/3B2p1/8/3NQ3/3n2P1/1P6/P7/3K4","s":["e5e8"],"e":2,"k":8},{"f":"R7/3P3k/6pp/6P1/7b/P7/1BK2P2/8","s":["a8h8"],"e":0,"k":1},{"f":"5k2/1N2ppp1/6B1/8/3Q2b1/1K1P4/P2P4/7N","s":["d4d8"],"e":2,"k":2},{"f":"k7/p2R4/7p/N1P4n/8/P5PK/2B5/8","s":["d7d8"],"e":1,"k":3},{"f":"8/k7/p1QR4/8/n4B2/8/4P1K1/7N","s":["d6d7"],"e":1,"k":9},{"f":"6k1/2p3p1/1B1P2B1/b7/4R3/3K4/6P1/8","s":["e4e8"],"e":2,"k":3},{"f":"2k5/2p5/8/4B1P1/2Q4p/3PP2P/3P4/3K4","s":["c4c7"],"e":4,"k":5},{"f":"6k1/1p4p1/8/R2b2N1/B7/4P1PP/1N5K/8","s":["a5a8"],"e":2,"k":1},{"f":"7k/5Q2/7p/6n1/1R6/N1P5/5P2/6K1","s":["b4b8"],"e":0,"k":7},{"f":"6k1/3Q2p1/P7/2N5/q6r/5K1P/1B6/8","s":["d7g7"],"e":3,"k":7},{"f":"3k4/2pp3n/8/1B6/2B4K/4R3/RP3P2/8","s":["a2a8"],"e":1,"k":2}],[{"f":"5k2/4p3/4p3/8/1Q6/Q7/1P3K2/8","s":["b4e7"],"r":"f8g8","s2":["a3a8"],"e":4,"k":5},{"f":"6k1/8/8/7R/8/8/1K1R2P1/8","s":["d2d7"],"r":"g8f8","s2":["h5h8"],"e":3,"k":3},{"f":"8/4k3/3p1p2/R7/8/2P4Q/3P2K1/8","s":["a5a7"],"r":"e7d8","s2":["h3d7","h3h8"],"e":4,"k":6},{"f":"3k4/2p5/6R1/8/6Q1/8/6KP/8","s":["g6g7"],"r":"d8e8","s2":["g4c8"],"e":2,"k":8},{"f":"6B1/k7/p7/8/8/K2P4/7Q/8","s":["h2c7"],"r":"a7a8","s2":["g8d5"],"e":3,"k":5},{"f":"5k2/5p2/6p1/8/1K5Q/1P6/1PR5/8","s":["c2c8"],"r":"f8g7","s2":["h4h8"],"e":3,"k":5},{"f":"7k/3Q3p/8/4N3/3K4/P7/8/8","s":["d7f7"],"r":"h7h6","s2":["e5g6"],"e":1,"k":7},{"f":"3k4/8/8/8/1Q6/4K3/1P1P4/5R2","s":["f1f7"],"r":"d8c8","s2":["b4f8"],"e":4,"k":9},{"f":"7k/8/7p/5R2/8/8/4P1PQ/6K1","s":["h2h6"],"r":"h8g8","s2":["f5f8"],"e":3,"k":4},{"f":"4k3/3p4/4p3/5Q2/8/4P2R/1P1K4/8","s":["h3h8"],"r":"e8e7","s2":["f5f8"],"e":2,"k":6},{"f":"1k6/pp6/8/7Q/6K1/8/1B1P2P1/8","s":["b2e5"],"r":"b8c8","s2":["h5e8"],"e":3,"k":5},{"f":"2k5/8/4R3/8/8/3R4/8/K7","s":["e6e7"],"r":"c8b8","s2":["d3d8"],"e":3,"k":4},{"f":"4k3/8/3Bp3/8/2Q5/8/8/1K6","s":["c4c7"],"r":"e6e5","s2":["c7e7"],"e":3,"k":5},{"f":"k1N5/1p6/8/8/K7/P4Q2/5P2/8","s":["c8d6"],"r":"a8b8","s2":["f3b7"],"e":1,"k":2},{"f":"4k3/5p1Q/5p2/8/8/1K6/P7/2Q5","s":["c1c7"],"r":"f6f5","s2":["h7g8","h7h8","h7f7"],"e":4,"k":8},{"f":"2k5/2ppQ3/4Q3/8/8/5P2/6K1/8","s":["e6a6"],"r":"c8b8","s2":["e7d8","e7e8","e7f8","e7b4"],"e":2,"k":7},{"f":"1k6/2p5/2pQ4/8/R7/1P6/4P2K/8","s":["d6c6"],"r":"b8c8","s2":["a4a8"],"e":2,"k":6},{"f":"4R3/7k/8/8/3R4/5P2/8/7K","s":["d4g4"],"r":"h7h6","s2":["e8h8"],"e":3,"k":4},{"f":"8/6k1/5p1p/4R3/Q7/8/6P1/2K5","s":["e5e7"],"r":"g7f8","s2":["a4e8"],"e":6,"k":5},{"f":"5k2/8/8/4R3/8/1R4K1/3P1P2/8","s":["b3b7"],"r":"f8g8","s2":["e5e8"],"e":3,"k":4},{"f":"3R4/6k1/1Q5p/7p/2K5/6P1/8/8","s":["d8d7"],"r":"g7f8","s2":["b6b8","b6d8"],"e":2,"k":10},{"f":"6k1/6pp/5R2/8/6B1/8/4K3/8","s":["g4e6"],"r":"g8h8","s2":["f6f8"],"e":1,"k":2},{"f":"3k4/2pp4/8/8/8/2Q5/1P1P2K1/7Q","s":["h1h8"],"r":"d8e7","s2":["c3f6"],"e":3,"k":5},{"f":"2k5/2pp4/2p5/8/2Q5/8/4RK2/8","s":["c4a6"],"r":"c8d8","s2":["a6a8"],"e":3,"k":3},{"f":"6k1/8/8/1Q6/8/7P/1R4P1/1K6","s":["b5d7"],"r":"g8h8","s2":["b2b8"],"e":5,"k":6},{"f":"1k6/8/R3R3/8/6K1/3P3P/8/8","s":["e6e7"],"r":"b8c8","s2":["a6a8"],"e":3,"k":4},{"f":"6k1/7p/5R2/8/2K5/3P4/4P3/R7","s":["a1g1"],"r":"g8h8","s2":["f6f8"],"e":2,"k":4},{"f":"3k4/2p5/2p5/8/5K2/Q7/8/6R1","s":["g1g7"],"r":"d8c8","s2":["a3a8"],"e":3,"k":7},{"f":"1k6/8/8/Q7/7R/3K1P2/7P/8","s":["h4h7"],"r":"b8c8","s2":["a5a8","a5c7"],"e":2,"k":10},{"f":"7k/6p1/2N5/4Q3/7K/8/8/8","s":["c6e7"],"r":"h8h7","s2":["e5h5"],"e":2,"k":4},{"f":"8/k7/p5R1/3R4/8/3P3P/8/3K4","s":["d5d7"],"r":"a7a8","s2":["g6g8"],"e":3,"k":3},{"f":"2k5/3p4/8/2B5/8/8/1R6/5K2","s":["c5d6"],"r":"c8d8","s2":["b2b8"],"e":2,"k":1},{"f":"3k4/2pp4/3p4/8/8/2Q1P2Q/P7/3K4","s":["h3h8"],"r":"d8e7","s2":["c3f6"],"e":3,"k":6},{"f":"6k1/5p2/8/6N1/2Q3K1/8/8/8","s":["c4f7"],"r":"g8h8","s2":["f7f8","f7h7"],"e":3,"k":2},{"f":"k7/8/8/8/1B6/2Q1K3/8/8","s":["c3c8"],"r":"a8a7","s2":["b4c5"],"e":3,"k":5},{"f":"6k1/8/5p2/8/5Q2/5P1K/4P3/B7","s":["f4f6"],"r":"g8h7","s2":["f6g7"],"e":5,"k":5}],[{"f":"5k2/R4np1/4p3/3B4/1R3K1n/3P3N/3P4/8","s":["b4b8"],"r":"f7d8","s2":["b8d8"],"e":2,"k":3},{"f":"5kr1/4pPp1/2R5/R5p1/4B3/1P6/4K3/8","s":["a5a8"],"r":"f8f7","s2":["e4g6"],"e":1,"k":4},{"f":"6k1/2N2pnp/8/3B1Q2/Kp6/4B3/3P4/8","s":["f5f7"],"r":"g8h8","s2":["f7f8","f7g8"],"e":2,"k":4},{"f":"4k3/3pp3/7B/6R1/7p/K1P3PP/1P6/1Q6","s":["g5g8"],"r":"e8f7","s2":["b1g6"],"e":2,"k":2},{"f":"8/5p1k/7p/1q2N1pQ/8/3P4/1NP4K/8","s":["h5f7"],"r":"h7h8","s2":["e5g6"],"e":3,"k":3},{"f":"kn6/8/P1nN4/8/2N5/8/3P3K/5Q2","s":["c4b6"],"r":"a8a7","s2":["d6c8"],"e":1,"k":1},{"f":"4k3/3p4/n2p4/4N3/8/P1KP2P1/1B3Q2/8","s":["f2f7"],"r":"e8d8","s2":["f7d7"],"e":2,"k":2},{"f":"7k/1Q2n1pp/8/7R/3B2K1/2P3PP/1P6/8","s":["b7e7"],"r":"h7h6","s2":["e7g7"],"e":1,"k":5},{"f":"8/2Q2p1k/1B5p/8/6P1/P3P3/3K1PN1/8","s":["c7f7"],"r":"h7h8","s2":["b6d4"],"e":4,"k":2},{"f":"B5k1/5p2/1b3Q2/8/8/1P2R3/2PK4/2B5","s":["e3e8"],"r":"g8h7","s2":["a8e4","e8h8"],"e":2,"k":8},{"f":"4k3/3ppp2/7n/b1BB4/8/1P3KR1/1Q2P3/8","s":["b2h8"],"r":"h6g8","s2":["h8g8","g3g8"],"e":2,"k":3},{"f":"k6b/p7/1nP2N2/1N6/5Q2/PP4K1/4P3/8","s":["f4c7"],"r":"h8g7","s2":["c7b7","c7a7"],"e":0,"k":2},{"f":"6k1/1R3p1p/4q3/8/2P1N3/3P4/5K1P/B7","s":["b7b8"],"r":"e6c8","s2":["b8c8"],"e":1,"k":2},{"f":"2k5/1p6/2pR4/q2Q4/3p4/P5P1/B3B3/6K1","s":["d5g8"],"r":"c8c7","s2":["g8d8"],"e":2,"k":7},{"f":"k7/pp6/1b3R2/B3N3/8/5P2/K1P3N1/8","s":["f6f8"],"r":"b6d8","s2":["f8d8"],"e":1,"k":1},{"f":"b5k1/7p/5pp1/8/1B6/1P1BQPK1/N5P1/8","s":["e3e8"],"r":"g8g7","s2":["e8f8"],"e":3,"k":3},{"f":"1Nk5/1p1pB2R/1P6/8/2b5/8/4PK2/8","s":["h7h8"],"r":"c4g8","s2":["h8g8"],"e":1,"k":1},{"f":"6k1/2B1R1p1/8/5p2/n2P4/P3QK2/8/8","s":["e3e5"],"r":"g8h8","s2":["e5g7"],"e":3,"k":4},{"f":"1k6/2p5/p4P2/5p2/1K6/6P1/Q1P1R1P1/5B2","s":["e2e8"],"r":"b8b7","s2":["a2a6"],"e":4,"k":2},{"f":"1k6/p7/1r5p/3B4/8/7B/4KP1P/Q3R3","s":["a1e5"],"r":"b6d6","s2":["e5d6"],"e":1,"k":3},{"f":"7k/6pp/2R4B/8/b1B1P3/5P2/2P3P1/6K1","s":["c6c8"],"r":"a4e8","s2":["c8e8"],"e":0,"k":2},{"f":"7k/4Q3/8/n1B5/5K2/1P6/4PP1P/N7","s":["c5d4"],"r":"h8g8","s2":["e7g7"],"e":1,"k":9},{"f":"Q7/2k1N3/1p6/2n5/2P5/3P3P/2K1R3/8","s":["a8c8"],"r":"c7d6","s2":["c8c6","e7f5"],"e":2,"k":7},{"f":"6r1/k7/6p1/3R4/5B2/5RP1/3BPK2/8","s":["f3b3"],"r":"g8h8","s2":["d5a5"],"e":4,"k":6},{"f":"8/1n2k3/1R3p2/7B/4pK1B/4P3/3R4/8","s":["b6b7"],"r":"e7f8","s2":["d2d8"],"e":1,"k":4},{"f":"4k3/3pp2N/2Q5/8/b2B4/3P1B2/1K4P1/8","s":["f3h5"],"r":"e8d8","s2":["d4b6"],"e":2,"k":6},{"f":"6k1/1p5p/6p1/8/5R1p/P1Q5/PPN5/5K2","s":["c3c8"],"r":"g8g7","s2":["c8f8"],"e":0,"k":6},{"f":"3Nk3/3pp3/1Q6/8/p4B2/2K1P3/N7/8","s":["b6g6"],"r":"e8d8","s2":["g6g8"],"e":1,"k":1},{"f":"2N5/1k1B4/1p5Q/2p5/3q4/K3P2P/1P6/8","s":["h6b6"],"r":"b7a8","s2":["d7c6","b6a7"],"e":4,"k":4},{"f":"7k/6p1/6p1/1B2b3/8/3PN3/1Q6/B2K4","s":["b2e5"],"r":"h8h7","s2":["e5g7"],"e":2,"k":1},{"f":"5k2/1b6/5p1P/5B2/2q5/2P5/4RP2/2K1R3","s":["e2e8"],"r":"f8f7","s2":["e1e7"],"e":2,"k":1},{"f":"4k3/Q2p4/b3P3/8/4K3/P1P5/6B1/3N4","s":["a7d7"],"r":"e8f8","s2":["d7f7"],"e":3,"k":4},{"f":"k7/BpR5/3N4/8/2Q4b/3PP3/3P4/K7","s":["c4d4"],"r":"h4g5","s2":["c7c8"],"e":1,"k":2},{"f":"8/7k/1n6/R5p1/8/B3B1R1/1PK2PP1/8","s":["a5g5"],"r":"h7h6","s2":["g3h3"],"e":5,"k":2},{"f":"4k3/3Rp3/3Pp3/1N2p3/5nK1/3P4/8/2Q5","s":["d7e7"],"r":"e8f8","s2":["c1c8"],"e":3,"k":4},{"f":"2k5/1ppN4/1B3b2/7n/6Q1/1P3K2/4P3/8","s":["d7f6"],"r":"c8d8","s2":["g4d7"],"e":1,"k":6}]];
+/* The shared iPhone shortcut (Shortcuts → Share → Copy iCloud Link). Empty until set. */
+const SHORTCUT="https://www.icloud.com/shortcuts/26ef1e8bf3d647758801890dce9f0cec";
+const APPS={instagram:["Instagram","https://www.instagram.com/"],tiktok:["TikTok","https://www.tiktok.com/"],x:["X","https://x.com/"],facebook:["Facebook","https://www.facebook.com/"],snapchat:["Snapchat","https://www.snapchat.com/"],reddit:["Reddit","https://www.reddit.com/"],youtube:["YouTube","https://m.youtube.com/"]};
+
+/* Step builders. C = an idea card, T = a prompt to think through.
+   C(title, paragraphs, examples "left[mark]>right[mark]", piano keys to light)
+   T(prompt, accepted answers, hint if stuck, [[pattern in a wrong answer, hint for that mistake]], note shown after) */
+const C=(h,b,ex,kbd)=>({idea:1,h,b,ex,kbd});
+const T=(p,a,h,x,n)=>({p,a:[].concat(a),h,x:x||[],n});
+const NON=["^e non|^è non","Where does non go? Before the verb. Think: not it-is possible."];
+
+const ITALIAN=[
+ /* Track 2 */
+ {t:"-al becomes -ale",d:"Hundreds of English words are Italian already. Add an e.",ls:[
+  [C("Add an e and it's Italian",["English took thousands of words from Latin. Many ending in <b>-al</b> come back to Italian just by adding <b>-e</b>.","Say every vowel clearly. Italian never swallows a vowel the way English does."],["norm[al]>norm[ale]","natur[al]>natur[ale]","origin[al]>origin[ale]"]),
+   T("normal","normale","Take the English word and add an e.",[["normal$","Add the final e: every vowel is spoken in Italian."]]),
+   T("natural","naturale","natural + e."),
+   T("legal","legale","legal + e."),
+   T("original","originale","original + e."),
+   C("È and e: “is” and “and”",["<b>È</b>, with the accent, means <i>is</i>. It also covers <i>it is, he is, she is</i>: Italian doesn't need the extra word.","<b>e</b>, without the accent, means <i>and</i>. The accent opens the sound: è is brighter, like a smile."],["It's normal>[È] normale","normal and natural>normale [e] naturale"]),
+   T("It's normal.","è normale","No word for 'it'. Just 'is', then the -ale word.",[["^it ","Italian leaves 'it' out. Start with è."],["^e normal$","Add the e on the end: normale."]]),
+   T("It's natural and original.","è naturale e originale","È for 'is', e for 'and'.")],
+  [C("Not: non, before the verb",["Put <b>non</b> right before è. Think <i>not is</i>: <b>non è</b>."],["È legale>[Non] è legale"]),
+   T("It's not legal.","non è legale","Non goes in front of è.",[["^e non","Non goes before è: think 'not is legal'."]]),
+   T("It's ideal.","è ideale","ideal + e."),
+   T("It's not ideal.","non è ideale","Non + è + ideale.",[["^e non","Non comes first."]]),
+   T("illegal","illegale","illegal + e. Keep the double l."),
+   T("It's general and global.","è generale e globale","Both words follow the pattern: add e."),
+   T("It's not normal and it's not legal.","non è normale e non è legale","Two halves, joined by e.")],
+  [C("Questions",["A question uses the same words. Only your voice changes, rising at the end."],["It's normal.>È normale.","Is it normal?>È normale?"]),
+   T("Is it normal?","è normale","Same words as 'it's normal'. Just ask it."),
+   T("Is it legal?","è legale","Same as the statement."),
+   T("Isn't it natural?","non è naturale","Start from 'it's not natural', then ask it."),
+   T("Is it original or normal?",["è originale o normale"],"'Or' is o. Everything else you know."),
+   T("It's not general, it's global.","non è generale è globale","Two short sentences.")]]},
+ /* Track 3 */
+ {t:"-ly becomes -mente",d:"Turn a word into an adverb the Italian way.",ls:[
+  [C("-ly is -mente",["English adds <b>-ly</b>: <i>normally</i>. Italian adds <b>-mente</b>.","The word already ends in a vowel, so drop the final e first: normal<b>e</b> → normal<b>mente</b>."],["normal[ly]>normal[mente]","general[ly]>general[mente]"]),
+   T("normally","normalmente","normale, drop the e, add -mente.",[["normalemente","Drop the e of normale before -mente: normalmente."]]),
+   T("generally","generalmente","generale → general- + mente.",[["generalemente","Drop the e first."]]),
+   T("naturally","naturalmente","naturale → natural- + mente."),
+   T("legally","legalmente","legale → legal- + mente."),
+   C("Two new words that follow the rule",["<b>Reale</b> is <i>real</i> (and also <i>royal</i>). <b>Leale</b> is <i>loyal</i>.","Roll the r lightly by thinking about the vowel after it, not the r itself."],["real>[reale]","loyal>[leale]"]),
+   T("It's real.","è reale","È + real with an e."),
+   T("It's loyal.","è leale","È + leale.")],
+  [C("Put -mente in front",["An adverb can start the sentence, just like in English: <i>Normally it's legal</i>."],["Generally it's normal>[Generalmente] è normale"]),
+   T("Generally, it's legal.","generalmente è legale","Generally + it's legal.",[["generale e legale","'Generally' needs -mente: generalmente."]]),
+   T("Really, it's original.","realmente è originale","reale → real- + mente."),
+   T("Normally, he's loyal.","normalmente è leale","È also means 'he is'."),
+   T("It's real and loyal.","è reale e leale","È for 'is', e for 'and'."),
+   T("Naturally, it's not ideal.","naturalmente non è ideale","Naturally + it's not ideal.")]]},
+ /* Track 4 */
+ {t:"-ible becomes -ibile",d:"Another family of words you already own.",ls:[
+  [C("-ible and -able",["English words in <b>-ible</b> and <b>-able</b> end in <b>-ibile</b> and <b>-abile</b>. Say every syllable: pos-SI-bi-le."],["possi[ble]>possi[bile]","proba[ble]>proba[bile]","credi[ble]>credi[bile]"]),
+   T("possible","possibile","-ible becomes -ibile.",[["possible$","The ending grows: -ibile."]]),
+   T("It's possible.","è possibile","È + possibile."),
+   T("It's not possible.","non è possibile","Non + è + possibile.",[["^e non","Non goes first."]]),
+   T("impossible","impossibile","in- + possibile. Before p, Italian writes im-."),
+   T("It's incredible.","è incredibile","incredible → incredibile.")],
+  [C("-bly is -bilmente",["The -mente rule still works. Possibil<b>e</b> drops its e: <b>possibilmente</b>. Probabile: <b>probabilmente</b>."],["proba[bly]>probabil[mente]"]),
+   T("probably","probabilmente","probabile → probabil- + mente.",[["probabilemente","Drop the e before -mente."]]),
+   T("Probably it's real.","probabilmente è reale","Probably + it's real."),
+   T("It's credible.","è credibile","credible → credibile."),
+   T("Naturally it's original.","naturalmente è originale","From the last units."),
+   T("It's not credible, it's impossible.","non è credibile è impossibile","Two short sentences.")]]},
+ /* Tracks 5–6 */
+ {t:"Voglio: I want",d:"Turn -ation nouns into verbs, and say what you want.",ls:[
+  [C("Verbs hiding in -ation words",["Take an English noun ending in <b>-ation</b>, drop the <b>-ation</b>, and add <b>-are</b>. That gives the 'to' form of a verb.","Work from the noun, not the English verb. It's more reliable."],["invit[ation]>invit[are]","cancell[ation]>cancell[are]","celebr[ation]>celebr[are]"]),
+   T("to invite","invitare","invitation → invit- + are.",[["invitate|invitationare","Drop all of -ation first: invit- + are."]]),
+   T("to cancel","cancellare","cancellation → cancell- + are. Keep the double l.",[["cancelare","Keep the double l from cancellation."]]),
+   T("to celebrate","celebrare","celebration → celebr- + are.",[["celebratare|celebrate","Drop the whole -ation: celebr- + are."]]),
+   T("to separate","separare","separation → separ- + are."),
+   C("Voglio: I want",["<b>Voglio</b> is <i>I want</i>. Put the -are verb straight after it. There's no extra word for <i>to</i>."],["I want to cancel>[Voglio] cancellare"]),
+   T("I want to invite.","voglio invitare","Voglio + the -are verb.",[["voglio a ","No word for 'to': the -are already says it."]]),
+   T("I don't want to cancel.","non voglio cancellare","Non before voglio.",[["voglio non","Non goes before voglio."]])],
+  [C("Lo: it, before the verb",["<b>Lo</b> means <i>it</i>. Italian puts it <b>before</b> voglio: <i>it I want</i>. <b>Lo voglio</b> = I want it."],["I want it>[Lo] voglio","I don't want it>Non [lo] voglio"]),
+   T("I want it.","lo voglio","It goes before the verb: it I want.",[["voglio lo","Lo goes before voglio."]]),
+   T("I don't want it.","non lo voglio","Non, then lo, then voglio.",[["lo non","Non comes first, then lo."],["non voglio lo","Lo goes before voglio."]]),
+   T("I want to cancel it.",["lo voglio cancellare","voglio cancellarlo"],"Put lo before voglio.",[["voglio lo","Lo goes before voglio (or, later you'll see, on the end of the verb)."]]),
+   T("I don't want to celebrate it.",["non lo voglio celebrare","non voglio celebrarlo"],"Non, lo, voglio, then the verb."),
+   T("to terminate","terminare","termination → termin- + are."),
+   T("I want to visit.","voglio visitare","visitation → visit- + are.")],
+  [C("More verbs, and a famous phrase",["The same trick gives <b>donare</b>, <b>immaginare</b> (double m in Italian), <b>preparare</b>.","<b>Ti</b> means <i>you</i> as an object. <b>Ti voglio bene</b>, <i>I want you well</i>, is how Italians say <i>I love you</i> to family and friends."],["don[ation]>don[are]","imagin[ation]>immagin[are]","I love you>[Ti] voglio bene"]),
+   T("to donate","donare","donation → don- + are."),
+   T("to imagine","immaginare","imagination → imagin- + are. Italian doubles the m.",[["^imaginare","Italian writes a double m: immaginare."]]),
+   T("I want to donate it.",["lo voglio donare","voglio donarlo"],"Lo before voglio."),
+   T("I love you.","ti voglio bene","Literally 'you I want well'.",[["voglio ti","Ti goes before voglio."]]),
+   T("I want to invite you.",["ti voglio invitare","voglio invitarti"],"Ti, like lo, goes before voglio.",[["voglio ti invitare","Ti goes before voglio."]]),
+   T("I don't want to cancel it.",["non lo voglio cancellare","non voglio cancellarlo"],"Non, lo, voglio, cancellare.")]]},
+ /* Tracks 7–8 */
+ {t:"Hook it on the end",d:"Where it, you and me can go.",ls:[
+  [C("Two places for it",["With an -are verb, the little word can also <b>hook onto the end</b>. The verb drops its last e: cancellar<b>e</b> + lo = <b>cancellarlo</b>.","So <i>I want to cancel it</i> can be <b>lo voglio cancellare</b> or <b>voglio cancellarlo</b>. Both are right."],["cancellare + lo>cancellar[lo]","invitare + ti>invitar[ti]"]),
+   T("to cancel it","cancellarlo","Drop the e of cancellare and hook lo on.",[["cancellarelo","Drop the final e first: cancellar + lo."],["cancellare lo","Write it as one word: cancellarlo."]]),
+   T("to invite you","invitarti","invitare, drop the e, add ti."),
+   T("I want to cancel it. (Hook it on the end.)","voglio cancellarlo","Voglio + cancellarlo.",[["lo voglio","That's right too, but here hook lo on the end."]]),
+   T("I want to invite you. (Hook it on.)","voglio invitarti","Voglio + invitarti."),
+   C("Mi: me, myself",["<b>Mi</b> means <i>me</i> or <i>myself</i>. <b>Prepararmi</b> is <i>to prepare myself</i>, to get ready."],["I want to get ready>[Mi] voglio preparare / Voglio prepararm[i]"]),
+   T("I want to get ready.",["mi voglio preparare","voglio prepararmi"],"To prepare myself: mi.",[["voglio preparare$","Add 'myself': mi."]]),
+   T("I don't want to conform.",["non voglio conformarmi","non mi voglio conformare"],"Conform myself: conformare + mi.")],
+  [C("Sometimes there's no choice",["With voglio there's a verb for the little word to sit before. After <b>è possibile</b> there isn't. So it must hook onto the end."],["It's not possible to cancel it>Non è possibile cancellar[lo]"]),
+   T("It's not possible to cancel it.","non è possibile cancellarlo","After è possibile, it must hook on.",[["lo cancellare|lo e possibile","After è possibile, lo can't go in front. Hook it on: cancellarlo."]]),
+   T("It's possible to invite you.","è possibile invitarti","Hook ti onto invitare."),
+   T("to create","creare","creation → cre- + are."),
+   T("to complicate","complicare","complication → complic- + are."),
+   T("I don't want to complicate it.",["non voglio complicarlo","non lo voglio complicare"],"Either place works with voglio."),
+   T("It's impossible to create it.","è impossibile crearlo","After è impossibile, hook lo on.")]]},
+ /* Tracks 9–10 */
+ {t:"Devo, posso, and more than one",d:"I must, I can, and plurals.",ls:[
+  [C("Devo: I must",["<b>Devo</b> means <i>I must, I have to</i>. Think of <i>debt</i>: what you owe. It works just like voglio."],["I have to cancel>[Devo] cancellare","I have to show you>Ti devo mostrare"]),
+   T("I have to cancel.","devo cancellare","Devo + the -are verb."),
+   T("to show","mostrare","demonstration → dimostrare; drop di- for mostrare."),
+   T("I have to show you.",["ti devo mostrare","devo mostrarti"],"Ti before devo, or hooked on."),
+   T("I want to show you the capital.",["voglio mostrarti la capitale","ti voglio mostrare la capitale"],"The capital: la capitale."),
+   T("I have to warn you.",["ti devo avvertire","devo avvertirti"],"To warn: avvertire."),
+   T("I have to visit the capital.","devo visitare la capitale","Devo + visitare + la capitale.")],
+  [C("Posso: I can. Io: I, for emphasis",["<b>Posso</b> is <i>I can</i>. It works like voglio and devo.","The -o ending already says <i>I</i>. Add <b>io</b> only for emphasis: <i>I can (not you)</i>."],["I can cancel it>Lo [posso] cancellare","I can (me!)>[Io] posso"]),
+   T("I can cancel it.",["lo posso cancellare","posso cancellarlo"],"Posso works like voglio."),
+   T("I can't sign it today.",["non posso firmarlo oggi","non lo posso firmare oggi","oggi non posso firmarlo","oggi non lo posso firmare"],"To sign: firmare. Today: oggi."),
+   T("I can confirm it.",["posso confermarlo","lo posso confermare"],"confirmation → conferm- + are."),
+   T("I can cancel it. (Stress the I.)",["io posso cancellarlo","io lo posso cancellare"],"Add io for emphasis.")],
+  [C("More than one: -o becomes -i",["<b>Il concerto</b>, the concert. Two or more: <b>i concerti</b>. Both words change: il → i, -o → -i.","<b>Li</b> is <i>them</i> for those words, like lo is <i>it</i>."],["il concert[o]>[i] concert[i]","I want to see it>[Lo] voglio vedere","I want to see them>[Li] voglio vedere"]),
+   T("the concerts","i concerti","il → i, -o → -i.",[["il concerti","The 'the' changes too: i."],["concertos","-o becomes -i."]]),
+   T("I want to see the concerts.","voglio vedere i concerti","To see: vedere."),
+   T("I want to see them.",["li voglio vedere","voglio vederli"],"Them: li.",[["lo voglio","Lo is 'it'. For 'them', li."]]),
+   T("I have to confirm them.",["devo confermarli","li devo confermare"],"Li before devo, or hooked on."),
+   T("I can't see them today.",["non li posso vedere oggi","non posso vederli oggi","oggi non li posso vedere","oggi non posso vederli"],"Non, li, posso, vedere, oggi.")]]},
+ /* Tracks 11–12 */
+ {t:"I do it: the -o ending",d:"From 'to work' to 'I work', and -ity words.",ls:[
+  [C("Drop -are, add -o",["<b>Lavorare</b> is <i>to work</i>. Drop -are, add <b>-o</b>: <b>lavoro</b>, <i>I work</i>.","The stress stays before the ending: la-VO-ro, not lavo-RO. Words ending in -ere do the same: ved<b>ere</b> → <b>vedo</b>."],["lavor[are]>lavor[o]","ved[ere]>ved[o]","prov[are]>prov[o]"]),
+   T("I work.","lavoro","lavor- + o."),
+   T("I see.","vedo","ved- + o."),
+   T("I try.","provo","provare → prov- + o."),
+   T("Today I have to work.",["oggi devo lavorare","devo lavorare oggi"],"After devo, keep the -are form.",[["devo lavoro","After devo, use the 'to' form: lavorare."]]),
+   T("Today I don't want to work.",["oggi non voglio lavorare","non voglio lavorare oggi"],"Oggi + non voglio + lavorare."),
+   T("I want to collaborate.","voglio collaborare","collaboration → collabor- + are. Double l.",[["colaborare","Con + laborare: the n turns into l, so double l."]])],
+  [C("-ity becomes -ità",["English <b>-ity</b> is Italian <b>-ità</b>, with the stress at the end. These words take <b>la</b>."],["possibil[ity]>possibil[ità]","personal[ity]>personal[ità]","opportun[ity]>opportun[ità]"]),
+   T("the possibility","la possibilità","-ity becomes -ità.",[["il ","These -ità words take la."]]),
+   T("the personality","la personalità","la + personal + ità."),
+   T("the specialty","la specialità","la + special + ità."),
+   T("the city","la città","city → città. A special one: double t.",[["cita$|citta$","Close: città, with a double t and the accent."]]),
+   T("I can't see you, I have to work.",["non ti posso vedere devo lavorare","non posso vederti devo lavorare"],"Two halves.")],
+  [C("Devi: you must. And the future",["<b>Devi</b> is <i>you must</i>: the -i ending means <i>you</i>.","Italian uses the present for plans: <i>lo provo domani</i>, I'll try it tomorrow. <b>Domani</b> is tomorrow, <b>più tardi</b> is later, <b>fare</b> is to do or make. For a feminine thing, <i>it</i> is <b>la</b>."],["you must see>[Devi] vedere","I'll try it later>Lo provo [più tardi]"]),
+   T("You must see the city tomorrow.","devi vedere la città domani","Devi + vedere + la città + domani."),
+   T("You have to do it later.",["lo devi fare più tardi","devi farlo più tardi"],"To do: fare. Later: più tardi."),
+   T("I'll try it tomorrow.","lo provo domani","Present tense for plans: lo provo."),
+   T("Will you see it tomorrow? (the city)",["la vedi domani"],"The city is feminine, so 'it' is la. You see: vedi.",[["lo vedi","Città is feminine: la."]]),
+   T("I can do it later.",["lo posso fare più tardi","posso farlo più tardi"],"Lo + posso + fare.")]]},
+ /* Tracks 13–14 */
+ {t:"Perché, and the -i for you",d:"Why, because, speaking, and talking to someone.",ls:[
+  [C("Perché: why, and because",["<b>Perché</b> is <i>per</i> (for) + <i>che</i> (what): <i>for what</i>. It means both <i>why</i> and <i>because</i>.","<b>Parlare</b> is <i>to speak</i> (like <i>parley</i>). <b>Per favore</b> is <i>please</i>."],["why?>[perché]?","because>[perché]"]),
+   T("I speak Italian.","parlo italiano","parlare → parl- + o."),
+   T("I can't do it because today I work.",["non lo posso fare perché oggi lavoro","non posso farlo perché oggi lavoro"],"Two halves joined by perché."),
+   T("You speak Italian.","parli italiano","For 'you', -i: parli.",[["parlo","-o is 'I'. For 'you', -i."]]),
+   T("Why don't you speak Italian?","perché non parli italiano","Perché + non parli italiano."),
+   T("You don't speak Italian and I speak it.",["non parli italiano e io lo parlo","non parli italiano e lo parlo"],"Use io for contrast: and I speak it.")],
+  [C("-tion becomes -zione",["English <b>-tion</b> is Italian <b>-zione</b>, and they take <b>la</b>. For two or more, -e becomes -i: <b>le condizioni</b>.","<b>Buongiorno</b> is <i>good day</i>: good morning, hello. <b>Il giorno, i giorni</b>."],["condi[tion]>condi[zione]","tradi[tion]>tradi[zione]","il giorn[o]>i giorn[i]"]),
+   T("the condition","la condizione","-tion becomes -zione."),
+   T("the conditions","le condizioni","la → le, -e → -i.",[["la condizioni","For more than one, la becomes le."]]),
+   T("the days","i giorni","il giorno → i giorni."),
+   T("You work.","lavori","lavorare → lavor- + i."),
+   T("You show it.",["lo mostri"],"Mostrare → mostri. Lo in front.")],
+  [C("One spelling, two jobs",["<b>Lavoro</b> is <i>I work</i>, and also <i>the job</i> (il lavoro). <b>Mostro</b> is <i>I show</i>, and <i>monster</i>. The sentence tells you which."],["I work>lavoro","the job>il lavoro"]),
+   T("the job","il lavoro","Same word as 'I work', with il."),
+   T("I can't, because I work today.",["non posso perché oggi lavoro","non posso perché lavoro oggi"],"Perché + oggi lavoro."),
+   T("Why do you work today?",["perché lavori oggi","perché oggi lavori"],"You work: lavori."),
+   T("Good morning! Do you speak Italian?","buongiorno parli italiano","Buongiorno + parli italiano?"),
+   T("Please, I want to see the conditions.","per favore voglio vedere le condizioni","Per favore + voglio vedere + le condizioni.")]]},
+ /* Tracks 15–16 */
+ {t:"Quando, cosa, and coming over",d:"When, what, and inviting someone home.",ls:[
+  [C("Quando: when. Cosa: what",["<b>Quando</b> is <i>when</i>. <b>Che cosa</b>, or just <b>cosa</b>, is <i>what</i>. <b>Di cosa parli?</b>: what are you talking about?","Feminine plurals: <b>la casa → le case</b>, <b>la cosa → le cose</b>: -a becomes -e."],["When do you work?>[Quando] lavori?","What do you see?>[Cosa] vedi?"]),
+   T("When do you work?","quando lavori","Quando + lavori."),
+   T("When will you see the house?","quando vedi la casa","Present for plans: vedi."),
+   T("What do you see?",["cosa vedi","che cosa vedi"],"What: cosa."),
+   T("What are you talking about?",["di cosa parli","di che cosa parli"],"About what: di cosa."),
+   T("the houses","le case","la → le, -a → -e.",[["la case|le casi","Feminine plurals: le + -e."]]),
+   T("I want to show you something.",["ti voglio mostrare una cosa","voglio mostrarti una cosa"],"Something: una cosa.")],
+  [C("Vuoi, puoi: you want, you can",["<b>Vuoi</b> and <b>puoi</b> are irregular, but they still end in <b>-i</b> for <i>you</i>. <b>Fai</b> is <i>you do</i>.","<b>Fare vedere</b> (make see) is an everyday way to say <i>show</i>."],["you want>[vuoi]","you can>[puoi]","I want to show you something>Ti voglio [fare vedere] una cosa"]),
+   T("Do you want to see it?",["lo vuoi vedere","vuoi vederlo"],"Vuoi works like voglio."),
+   T("Can you do it later?",["lo puoi fare più tardi","puoi farlo più tardi"],"Puoi + fare + più tardi."),
+   T("I want to show you something. (Use fare vedere.)",["ti voglio fare vedere una cosa","voglio farti vedere una cosa"],"Ti + voglio + fare vedere + una cosa."),
+   T("What are you doing?",["cosa fai","che cosa fai"],"You do: fai."),
+   T("When can you do it?",["quando lo puoi fare","quando puoi farlo"],"Quando + lo puoi fare.")],
+  [C("Venire: to come. A casa mia: to my place",["<b>Venire</b> is <i>to come</i>. <b>A casa</b> is <i>home</i>, and <b>a casa mia</b> is <i>to my house</i>.","<b>Tu</b> means <i>you</i>, used only for emphasis, just like io."],["Can you come?>Puoi [venire]?","to my house>[a casa mia]"]),
+   T("Why don't you want to come?","perché non vuoi venire","Perché + non vuoi venire."),
+   T("Can you come to my house later?","puoi venire a casa mia più tardi","Puoi venire + a casa mia + più tardi."),
+   T("I have to come home.","devo venire a casa","Devo + venire + a casa."),
+   T("Do YOU want to come?","tu vuoi venire","Add tu for emphasis.",[["^vuoi venire$","Right, but here stress 'you': add tu."]]),
+   T("When do you want to come?","quando vuoi venire","Quando + vuoi venire.")]]},
+ /* Tracks 17–18 */
+ {t:"Friends: conoscere, mio, tuo",d:"People, knowing them, and whose they are.",ls:[
+  [C("My friend",["<b>L'amico</b> (male friend), <b>l'amica</b> (female). <b>Il mio amico</b>, <b>la mia amica</b>: my changes like the word.","Plural: <b>i miei amici</b>, <b>le mie amiche</b>. -ità words never change: <b>le città</b>."],["my friend (m)>[il mio] amico","my friend (f)>[la mia] amica","my friends (f)>[le mie] amiche"]),
+   T("my friend (a woman)","la mia amica","la + mia + amica."),
+   T("my friends (all women)","le mie amiche","le + mie + amiche.",[["le mie amice","Keep the hard sound: amiche, with an h."]]),
+   T("the cities","le città","-ità words never change. Only la → le."),
+   T("Can you sell the things?","puoi vendere le cose","To sell: vendere (stress: VEN-de-re)."),
+   T("I want to see my friend later. (a woman)","voglio vedere la mia amica più tardi","Voglio vedere + la mia amica + più tardi.")],
+  [C("Conoscere: to know someone",["<b>Conoscere</b> is to know a person or a place, or to meet someone. <b>Conosco</b>, I know. <b>Conosci</b>, you know.","<i>sc</i> before e or i sounds like <i>sh</i>: cono-SHE-re."],["Do you want to meet my friend?>Vuoi [conoscere] la mia amica?"]),
+   T("Do you want to meet my friend? (a woman)","vuoi conoscere la mia amica","Vuoi + conoscere + la mia amica."),
+   T("I know the city.","conosco la città","conoscere → conosco."),
+   T("Do you know my friend? (a man)","conosci il mio amico","You know: conosci."),
+   T("your friend (a woman)","la tua amica","Your: tuo / tua, like mio / mia."),
+   T("Do you know your city?","conosci la tua città","Conosci + la tua città.")],
+  [C("Lo and la for people",["<b>Lo</b> is also <i>him</i>, and <b>la</b> is <i>her</i>. <b>Li</b> is <i>them</i> (men or a mixed group), <b>le</b> is <i>them</i> (women)."],["I know him>[Lo] conosco","I see her>[La] vedo","I want to meet them>[Li] voglio conoscere"]),
+   T("I know him.","lo conosco","Him: lo, before the verb."),
+   T("I don't see her.","non la vedo","Her: la.",[["non lo vedo","Lo is him. For her, la."]]),
+   T("I want to meet them. (a mixed group)",["li voglio conoscere","voglio conoscerli"],"Mixed group: li."),
+   T("Can you invite them? (all women)",["le puoi invitare","puoi invitarle"],"Women: le.",[["li ","Li is for men or a mixed group. For women, le."]]),
+   T("I want to invite her.",["la voglio invitare","voglio invitarla"],"Her: la.")]]},
+ /* Tracks 19–21 */
+ {t:"We, us, and asking nicely",d:"The -iamo ending, ci, and me lo.",ls:[
+  [C("We: -iamo",["For <i>we</i>, every verb ends in <b>-iamo</b>: invit<b>iamo</b>, ved<b>iamo</b>, vend<b>iamo</b>. Even irregular ones: <b>possiamo, vogliamo</b>.","<b>Ci</b> is <i>us</i> or <i>each other</i>. <b>Ci vediamo</b>: we'll see each other, see you!"],["we invite>invit[iamo]","we can>poss[iamo]","See you!>[Ci] vediamo!"]),
+   T("we invite","invitiamo","invit- + iamo."),
+   T("We can't come today.",["oggi non possiamo venire","non possiamo venire oggi"],"We can: possiamo."),
+   T("See you tomorrow!","ci vediamo domani","We see each other: ci vediamo."),
+   T("We want to sell the house.","vogliamo vendere la casa","We want: vogliamo."),
+   T("We don't understand each other.","non ci capiamo","To understand: capire. Each other: ci."),
+   T("Can you invite us?",["ci puoi invitare","puoi invitarci"],"Us: ci.")],
+  [C("L' before a vowel. Dai: you give",["<b>La</b> and <b>lo</b> shrink to <b>l'</b> before a vowel: <b>l'università</b>, <b>l'opportunità</b>.","<b>Dare</b> is <i>to give</i>. <b>Dai</b>, you give. <b>Mi dai…?</b> or <b>puoi darmi…?</b> is a friendly way to ask for something."],["la università>[l']università","Can you give me…?>Puoi dar[mi]…?"]),
+   T("the university","l'università","la + università → l'università.",[["la universita","Before a vowel, la shrinks to l'."]]),
+   T("the opportunity","l'opportunità","Shrink la before the vowel."),
+   T("Can you give me the house?",["puoi darmi la casa","mi puoi dare la casa","mi dai la casa"],"To give: dare. Me: mi."),
+   T("We can't give you the house.",["non possiamo darti la casa","non ti possiamo dare la casa"],"We can: possiamo. You: ti."),
+   T("Will you give me the specialty?",["mi dai la specialità"],"Mi dai + la specialità.")],
+  [C("Me lo: it to me",["When <b>mi</b> meets <b>lo</b> or <b>la</b>, it becomes <b>me</b>: <b>me lo</b>, <b>me la</b> (it to me). <b>Ci</b> becomes <b>ce</b>: <b>ce lo</b>.","They still go before the verb, or hook on together: <b>darmelo</b>."],["mi + lo>[me lo]","Will you give it to me?>[Me lo] dai?","to give it to me>dar[melo]"]),
+   T("Will you give it to me?","me lo dai","mi + lo becomes me lo.",[["mi lo","Mi turns into me before lo: me lo."]]),
+   T("Can you give it to me?",["me lo puoi dare","puoi darmelo"],"Me lo before puoi, or hooked on: darmelo."),
+   T("Can you make it for us?",["ce lo puoi fare","puoi farcelo"],"Ci + lo becomes ce lo."),
+   T("to cook","cucinare","la cucina, the kitchen → cucinare."),
+   T("Can you cook the specialty for me?",["mi puoi cucinare la specialità","puoi cucinarmi la specialità"],"Mi + puoi + cucinare + la specialità."),
+   T("Can you cook it for me? (the specialty)",["me la puoi cucinare","puoi cucinarmela"],"Specialità is feminine: mi + la → me la.",[["me lo","La specialità is feminine: me la."]])]]}];
+
+
+const THEORY=[
+ {t:"The musical alphabet",d:"Seven letters, going round and round.",ls:[
+  [C("Music uses seven letters",["Notes are named <b>A B C D E F G</b>. After G, it starts again at A.","That's the whole alphabet. Everything else builds on it."],["... F G>[A] B C ..."]),
+   T("What letter comes after G?","A","There are only seven letters. After G, go back to the start."),
+   T("Two letters after F?","A","Count: F → G → … and after G?"),
+   T("What comes before A?","G","Going down from A, you wrap round to the end."),
+   T("Three letters after E?","A","E → F → G → …")],
+  [C("Counting down works the same way",["Below A comes G. You can count either direction around the circle."],["C → B → A>→ [G]"]),
+   T("Two letters below B?","G","B → A → …"),
+   T("Four letters after D?","A","D → E → F → G → …"),
+   T("Three letters below C?","G","C → B → A → …"),
+   T("Five letters after F?","D","F → G → A → B → C → …")]]},
+ {t:"Half steps and whole steps",d:"The piano shows you the distances.",ls:[
+  [C("The next key is a half step",["A <b>half step</b> is the very next key on a piano, black or white. Two half steps make a <b>whole step</b>.","Most white keys have a black key between them. <b>E–F</b> and <b>B–C</b> don't. They're only a half step apart."],null,["E","F","B","C"]),
+   T("E to F: half step or whole step?",["half","half step","a half step","h"],"Look for a black key between E and F on the piano. Is there one?"),
+   T("C to D: half step or whole step?",["whole","whole step","a whole step","w"],"There's a black key between C and D. So you skip one key."),
+   T("B to C: half step or whole step?",["half","half step","a half step","h"],"Is there a black key between B and C?"),
+   T("F to G: half step or whole step?",["whole","whole step","a whole step","w"],"Is there a black key between F and G?")],
+  [C("Sharp means one half step up",["The black key just above F is <b>F♯</b> (F sharp). Every sharp is one half step above its letter."],null,["F","F#"]),
+   T("A half step above F?",["F#","Gb"],"The very next key up from F is the black key."),
+   T("A half step above C?",["C#","Db"],"Sharp means one half step up."),
+   T("A whole step above C?","D","Two half steps: C → C♯ → …"),
+   T("A whole step above E?","F#","E to F is only a half step. You need one more.",[["^f$","E to F is just a half step. Go one key further."]]),
+   T("A half step above E?","F","No black key between E and F.",[["^e#$|^f#$","E has no black key above it. The next key is the white one."]])],
+  [C("Flat means one half step down",["<b>B♭</b> (B flat) is the key just below B. That black key is also A♯. One key, two names.","Type ♭ as a lowercase b: Bb."],null,["A#","B"]),
+   T("A half step below B?",["Bb","A#"],"Flat means one half step down."),
+   T("Another name for C♯?","Db","C♯ is the black key between C and D. Name it from D's side.",[["^c#$","Same key, the other name: from D, going down."]]),
+   T("A half step below C?","B","There's no black key between B and C.",[["^cb$","True, but it has a simpler name: the white key just below."]]),
+   T("A whole step below F?",["Eb","D#"],"F down to E is only a half step. Go one more.",[["^e$","F to E is only a half step. Go one key further down."]]),
+   T("A whole step above B?",["C#","Db"],"B to C is only a half step. One more.",[["^c$","B to C is just a half step. Go one key further."]])]]},
+ {t:"The major scale",d:"One pattern of steps builds every major scale.",ls:[
+  [C("Whole, whole, half, whole, whole, whole, half",["A major scale follows a pattern of steps: <b>W W H W W W H</b>.","Start on C and follow it, and you land only on white keys, because the half steps fall exactly at E–F and B–C."],["C D E F G A B C>W W [H] W W W [H]"],["C","D","E","F","G","A","B"]),
+   T("In C major, what comes after E?","F","Go up the white keys from E."),
+   T("E to F in the C major scale is a…",["half","half step","h","a half step"],"Check the pattern: W W H … E to F is the third step."),
+   T("How many sharps or flats does C major have?",["0","none","zero","no"],"Every note in C major is a white key.")],
+  [C("Start on G",["Follow the same pattern from G: G A B C D E … From E, the pattern asks for a <b>whole step</b>. A whole step above E isn't F. It's <b>F♯</b>."],["G A B C D E>[F♯] G"],["G","A","B","C","D","E","F#"]),
+   T("G major: the second note?","A","A whole step above G."),
+   T("G major: the third note?","B","A whole step above A."),
+   T("G major: the seventh note?","F#","The 6th note is E. The pattern asks for a whole step next. What's a whole step above E?",[["^f$","E to F is only a half step. The pattern needs a whole step here."]]),
+   T("Name the one sharp in G major.","F#","Which note had to move to keep the pattern?")],
+  [C("Start on F",["From F: F G A … and the pattern asks for a <b>half step</b> next. A half step above A is <b>B♭</b>."],["F G A>[B♭] C D E F"],["F","G","A","A#","C","D","E"]),
+   T("F major: the fourth note?","Bb","F G A, then a half step. A half step above A is…",[["^b$","A to B is a whole step. The pattern needs a half step here."],["^a#$","Right key, but in F major we call it by its letter after A: B flat."]]),
+   T("D major: the third note?","F#","D → E is a whole step. Then another whole step above E…",[["^f$","E to F is a half step. You need a whole step."]]),
+   T("D major has two sharps. One is F♯. What's the other?","C#","D E F♯ G A B … then a whole step above B?",[["^c$","B to C is only a half step."]]),
+   T("D major: the fifth note?","A","D E F♯ G …")]]},
+ {t:"Intervals",d:"Count letters, including the one you start on.",ls:[
+  [C("Count the letters, including the first",["An interval's number counts letters, including where you start. From C up to E: C (1), D (2), E (3). That's a <b>third</b>.","A fifth counts five letters: C D E F G."],["C D [E]>a third","C D E F [G]>a fifth"]),
+   T("A third above C?","E","C is 1. Count up to 3."),
+   T("A fifth above C?","G","C is 1. Count up to 5.",[["^a$","Remember C itself counts as 1."]]),
+   T("A third above G?","B","G (1), A (2), …"),
+   T("A fifth above D?","A","D (1), E, F, G, …"),
+   T("From E up to G is a…",["3","third","a third","3rd"],"Count the letters: E (1), F (2), G (3).")],
+  [C("Same counting, any starting note",["Letters wrap round, so intervals do too. A fifth above A: A B C D <b>E</b>."],["A B C D [E]>a fifth above A"]),
+   T("A fifth above A?","E","A (1), B, C, D, …"),
+   T("A third above F?","A","F (1), G (2), …"),
+   T("A fifth above F?","C","F (1), G, A, B, …"),
+   T("From G up to D is a…",["5","fifth","a fifth","5th"],"G (1), A, B, C, D: how many?"),
+   T("A fourth above C?","F","C (1), D, E, …")]]},
+ {t:"Chords",d:"Stack the scale and three notes make harmony.",ls:[
+  [C("A major chord is notes 1, 3 and 5",["Take a major scale and pick its <b>1st, 3rd and 5th</b> notes. C major scale gives <b>C E G</b>."],["C D [E] F [G] A B>C E G"],["C","E","G"]),
+   T("Notes of the G major chord?","G B D","G major scale: G A B C D … take 1, 3, 5."),
+   T("Notes of the F major chord?","F A C","F major scale: F G A B♭ C … take 1, 3, 5."),
+   T("Notes of the D major chord?","D F# A","D major scale has F♯ as its third note.",[["^d f a$","The third note of D major is sharp. Think: D → E → (a whole step above E)."]]),
+   T("Notes of the A major chord?","A C# E","A major scale: A B C♯ … take 1, 3, 5.",[["^a c e$","A to C isn't the major third. In A major, the third note is sharp."]])],
+  [C("Minor: lower the middle",["For a <b>minor chord</b>, take the major chord and lower the middle note by a half step. C major C E G becomes C minor <b>C E♭ G</b>."],["C [E] G>C [E♭] G"],["C","D#","G"]),
+   T("Notes of the C minor chord?","C Eb G","Start from C E G and lower the middle note.",[["^c e g$","That's C major. Lower the middle note a half step."]]),
+   T("Notes of the A minor chord?","A C E","A major is A C♯ E. Lower the middle note.",[["c#","Lower C♯ by a half step."]]),
+   T("Notes of the D minor chord?","D F A","D major is D F♯ A. Lower the middle note.",[["f#","Lower the F♯ by a half step."]]),
+   T("Notes of the E minor chord?","E G B","E major is E G♯ B. Lower the middle note.",[["g#","Lower G♯ by a half step."]])]]}];
+
+/* Chess units: an idea card, then puzzles you think through */
+const CHESS=[
+ {t:"Count the escape squares",d:"Checkmate is check plus nowhere to go.",set:0,idea:["Checkmate is two things at once",["The king is in <b>check</b>, and it has <b>no safe square</b>.","So before you look for a move, look at the king. Count the squares it could escape to. Then find a check that leaves none."]]},
+ {t:"Knights and bishops",d:"Checks that jump, and checks along diagonals.",set:1,idea:["A knight's check can't be blocked",["Knights jump, so nothing can get in the way. When the king is boxed in by its own pieces, look at your knights first.","A bishop sees only one color of square. Ask which color the king's escape squares are."]]},
+ {t:"Busy boards",d:"More pieces means more to check.",set:2,idea:["List the checks, then test each one",["When the board is busy, don't hunt for a brilliant idea. List every check White has.","For each one ask: can the king step away, can the check be blocked, can the checking piece be taken?"]]},
+ {t:"Mate in two",d:"Take a square away, then finish.",set:3,idea:["If no check works yet, ask what's in the way",["Find the escape square that's the problem. The first move often takes it away, or drives the king to a worse one.","Then Black replies, and mate in one is waiting."]]},
+ {t:"Harder mate in two",d:"Same thinking, more pieces.",set:4,idea:["Count, then plan",["Count the checks, count the escapes, and look for the quiet move that leaves Black with only bad replies."]]}];
+
+/* Reading music units: find an anchor note, then count */
+const READ=[
+ {t:"Find G",d:"The treble clef points at a note for you.",m:0,idea:["The treble clef curls around G",["The treble clef is also called the G clef. Its curl wraps around the <b>second line from the bottom</b>. That line is <b>G</b>.","Every other note is just counting from G: one step up is A, one step down is F."]]},
+ {t:"Lines skip a letter",d:"Line to line jumps over one note.",m:1,idea:["From line to line, skip a letter",["Lines and spaces take turns. So going from one line to the next line up skips a letter: <b>G → B → D → F</b>. Going down: G → <b>E</b>."]]},
+ {t:"The spaces",d:"Spaces sit between, one step from a line.",m:2,idea:["A space is one step from a line",["The space just above the G line is <b>A</b>. Find the nearest line you know, then step up or down one."]]},
+ {t:"The whole treble staff",d:"Count from G, up or down.",m:3,idea:["Every note is a count from G",["Find the G line. Is the note above or below it? Count the steps: line, space, line, space… one letter per step."]]},
+ {t:"Bass clef: find F",d:"The bass clef points at F.",m:4,idea:["The bass clef's two dots surround F",["The bass clef is also called the F clef. Its two dots sit either side of the <b>fourth line from the bottom</b>. That line is <b>F</b>.","Count from F just like you counted from G."]]},
+ {t:"Beyond the staff",d:"Ledger lines carry the count further.",m:5,idea:["Ledger lines keep the count going",["Notes can sit above or below the staff on short <b>ledger lines</b>. Nothing changes: keep counting steps.","Middle C sits on one ledger line just below the treble staff, and just above the bass staff."]]},
+ {t:"Sharps and flats",d:"Same letter, one half step up or down.",m:6,idea:["The sign changes the note, not the letter",["Read the letter first, by counting as usual. Then a <b>♯</b> raises it a half step and a <b>♭</b> lowers it: B with a ♭ is B♭."]]}];
+
+const lu=n=>[
+ {t:"Everyday words",d:`Recognize 20 common ${n} words.`,k:"lw1"},
+ {t:"More words",d:"Pick the right word in "+n+".",k:"lw2"},
+ {t:"Useful phrases",d:"Greetings and phrases you'll use on day one.",k:"lph"},
+ {t:"Spell it",d:"Type words from memory. Accents count.",k:"lty"},
+ {t:"Build sentences",d:"Put the words in the right order.",k:"lsb"},
+ {t:"Reading",d:"Read a short passage and answer questions.",k:"lrd"}];
+const LANG={
+spanish:{name:"Spanish",
+v:"el perro=the dog|la casa=the house|el agua=the water|comer=to eat|beber=to drink|hablar=to speak|el libro=the book|la mesa=the table|rojo=red|grande=big|pequeño=small|feliz=happy|cansado=tired|la ciudad=the city|el trabajo=work|mañana=tomorrow|ayer=yesterday|siempre=always|nunca=never|la playa=the beach|el pan=the bread|la ventana=the window|correr=to run|dormir=to sleep|la llave=the key|el cielo=the sky|barato=cheap|caro=expensive|la semana=the week|aprender=to learn|el hermano=the brother|la cuenta=the bill|despacio=slowly|el queso=the cheese|la tienda=the shop|cerca=near|lejos=far|el viaje=the trip|limpio=clean|sucio=dirty",
+p:"buenos días=good morning|buenas noches=good night|¿cómo estás?=how are you?|muchas gracias=thank you very much|de nada=you're welcome|por favor=please|lo siento=I'm sorry|¿dónde está el baño?=where is the bathroom?|no entiendo=I don't understand|¿cuánto cuesta?=how much does it cost?|hasta luego=see you later|me llamo Ana=my name is Ana|tengo hambre=I'm hungry|hace frío=it's cold",
+s:"El perro bebe agua=The dog drinks water|Yo como pan=I eat bread|La casa es grande=The house is big|Mi hermano está cansado=My brother is tired|Nosotros hablamos español=We speak Spanish|El libro está en la mesa=The book is on the table|Mañana voy a la playa=Tomorrow I'm going to the beach|El queso es caro=The cheese is expensive|Quiero aprender=I want to learn|La ventana está sucia=The window is dirty",
+r:["Ana vive en una ciudad grande. Cada mañana bebe café y come pan. Después, va al trabajo en autobús. Por la noche, lee un libro.","Mañana Carlos y su hermano van a la playa. Hace calor y el cielo está azul. Llevan agua, queso y pan. Carlos quiere aprender a nadar.","La tienda está cerca de mi casa. Es pequeña pero barata. Siempre compro fruta allí, pero nunca compro queso porque es caro."]},
+french:{name:"French",
+v:"le chien=the dog|la maison=the house|l'eau=the water|manger=to eat|boire=to drink|parler=to speak|le livre=the book|la table=the table|rouge=red|grand=big|petit=small|heureux=happy|fatigué=tired|la ville=the city|le travail=work|demain=tomorrow|hier=yesterday|toujours=always|jamais=never|la plage=the beach|le pain=the bread|la fenêtre=the window|courir=to run|dormir=to sleep|la clé=the key|le ciel=the sky|bon marché=cheap|cher=expensive|la semaine=the week|apprendre=to learn|le frère=the brother|l'addition=the bill|lentement=slowly|le fromage=the cheese|le magasin=the shop|près=near|loin=far|le voyage=the trip|propre=clean|sale=dirty",
+p:"bonjour=good morning|bonne nuit=good night|comment ça va ?=how are you?|merci beaucoup=thank you very much|de rien=you're welcome|s'il vous plaît=please|je suis désolé=I'm sorry|où sont les toilettes ?=where is the bathroom?|je ne comprends pas=I don't understand|combien ça coûte ?=how much does it cost?|à plus tard=see you later|je m'appelle Ana=my name is Ana|j'ai faim=I'm hungry|il fait froid=it's cold",
+s:"Le chien boit de l'eau=The dog drinks water|Je mange du pain=I eat bread|La maison est grande=The house is big|Mon frère est fatigué=My brother is tired|Nous parlons français=We speak French|Le livre est sur la table=The book is on the table|Demain je vais à la plage=Tomorrow I'm going to the beach|Le fromage est cher=The cheese is expensive|Je veux apprendre=I want to learn|La fenêtre est sale=The window is dirty",
+r:["Ana habite dans une grande ville. Chaque matin, elle boit du café et mange du pain. Ensuite, elle va au travail en bus. Le soir, elle lit un livre.","Demain, Carlos et son frère vont à la plage. Il fait chaud et le ciel est bleu. Ils apportent de l'eau, du fromage et du pain. Carlos veut apprendre à nager.","Le magasin est près de ma maison. Il est petit mais bon marché. J'achète toujours des fruits là-bas, mais je n'achète jamais de fromage parce qu'il est cher."]},
+german:{name:"German",
+v:"der Hund=the dog|das Haus=the house|das Wasser=the water|essen=to eat|trinken=to drink|sprechen=to speak|das Buch=the book|der Tisch=the table|rot=red|groß=big|klein=small|glücklich=happy|müde=tired|die Stadt=the city|die Arbeit=work|morgen=tomorrow|gestern=yesterday|immer=always|nie=never|der Strand=the beach|das Brot=the bread|das Fenster=the window|laufen=to run|schlafen=to sleep|der Schlüssel=the key|der Himmel=the sky|billig=cheap|teuer=expensive|die Woche=the week|lernen=to learn|der Bruder=the brother|die Rechnung=the bill|langsam=slowly|der Käse=the cheese|der Laden=the shop|nah=near|weit=far|die Reise=the trip|sauber=clean|schmutzig=dirty",
+p:"guten Morgen=good morning|gute Nacht=good night|wie geht es dir?=how are you?|vielen Dank=thank you very much|gern geschehen=you're welcome|bitte=please|es tut mir leid=I'm sorry|wo ist die Toilette?=where is the bathroom?|ich verstehe nicht=I don't understand|wie viel kostet das?=how much does it cost?|bis später=see you later|ich heiße Ana=my name is Ana|ich habe Hunger=I'm hungry|es ist kalt=it's cold",
+s:"Der Hund trinkt Wasser=The dog drinks water|Ich esse Brot=I eat bread|Das Haus ist groß=The house is big|Mein Bruder ist müde=My brother is tired|Wir sprechen Deutsch=We speak German|Das Buch liegt auf dem Tisch=The book is on the table|Morgen gehe ich zum Strand=Tomorrow I'm going to the beach|Der Käse ist teuer=The cheese is expensive|Ich will lernen=I want to learn|Das Fenster ist schmutzig=The window is dirty",
+r:["Ana wohnt in einer großen Stadt. Jeden Morgen trinkt sie Kaffee und isst Brot. Danach fährt sie mit dem Bus zur Arbeit. Am Abend liest sie ein Buch.","Morgen fahren Carlos und sein Bruder zum Strand. Es ist warm und der Himmel ist blau. Sie nehmen Wasser, Käse und Brot mit. Carlos will schwimmen lernen.","Der Laden ist nah bei meinem Haus. Er ist klein, aber billig. Ich kaufe dort immer Obst, aber ich kaufe nie Käse, weil er teuer ist."]}};
+const RQ=[[["How does Ana get to work?","By bus","By car","On foot","By train"],["What does Ana do in the evening?","She reads a book","She watches TV","She goes to the beach","She cooks dinner"]],
+[["Who goes to the beach with Carlos?","His brother","His sister","His friend","His father"],["What does Carlos want to learn?","To swim","To cook","To drive","To read"]],
+[["Why doesn't the writer buy cheese there?","It's expensive","It's dirty","The shop is far","They don't like it"],["What is the shop like?","Small but cheap","Big and expensive","Far from home","Always closed"]]];
+for(const k in LANG){const L=LANG[k];for(const f of["v","p","s"])L[f]=L[f].split("|").map(x=>x.split("="))}
+
+const TR={
+ italian:{name:"Italian",c:"#1593e0",cd:"#0b6fb0",kind:"ty",ask:"How would you say",units:ITALIAN,intro:"Learn Italian by thinking, not memorizing.",introSub:"Each lesson gives you one idea. Then you build sentences with it. Take your time: finding the answer is the learning."},
+ theory:{name:"Music theory",c:"#1593e0",cd:"#0b6fb0",kind:"ty",ask:"Think it through",notes:true,units:THEORY,intro:"Understand how music fits together.",introSub:"Start from seven letters and a piano keyboard. Each step builds on the last, so you work answers out instead of memorizing them."},
+ read:{name:"Reading music",c:"#1593e0",cd:"#0b6fb0",kind:"rm",units:READ,intro:"Read notes by finding them, not by rote.",introSub:"Learn one landmark on each staff, then count from it. Soon the counting gets fast enough to feel like reading."},
+ chess:{name:"Chess",c:"#1593e0",cd:"#0b6fb0",kind:"ch",units:CHESS,intro:"See checkmates by asking the right questions.",introSub:"Before every move: where can the king go? Which checks do I have? The puzzles train the questions, not just the answers."},
+ math:{name:"Mental math",c:"#1593e0",cd:"#0b6fb0",kind:"ma",intro:"Do math in your head by thinking in pieces.",introSub:"Each unit teaches one move: split, round, double, find 10%. Then you use it until it's yours.",units:[
+  {t:"Split and add",d:"Add the tens, then the ones.",m:0,idea:["Break numbers into tens and ones",["To add 47 + 38, don't stack them. Add the tens first: 47 + 30 = 77. Then the ones: 77 + 8 = 85.","To subtract, do the same: 82 − 37 is 82 − 30 = 52, then 52 − 7 = 45."]],tip:"Split the second number into tens and ones. Do the tens first."},
+  {t:"Times tables by building",d:"Use a fact you know to find one you don't.",m:1,idea:["Build from what you know",["Don't remember 7 × 8? Start from one you do: 7 × 7 = 49, plus one more 7 is 56.","Or double: 4 × 8 is 2 × 8 doubled: 16, then 32."]],tip:"Pick a nearby fact you're sure of, then add or take away one more group."},
+  {t:"Round and adjust",d:"Make the numbers friendly, then fix it.",m:2,idea:["Round to a friendly number, then adjust",["To add 398, add 400 and take 2 back. To do 47 × 6, split it: 40 × 6 = 240 and 7 × 6 = 42, so 282."]],tip:"Round one number to something easy, then correct for what you added or took."},
+  {t:"Division as multiplication",d:"Ask: what times this makes that?",m:3,idea:["Turn division around",["84 ÷ 7 asks: <b>7 times what is 84?</b> 7 × 10 = 70, and 14 more is 7 × 2. So 12."]],tip:"Ask: the divisor times what gives this number? Start with 10 times and build."},
+  {t:"Percentages from 10%",d:"Find 10% and build from there.",m:4,idea:["Everything starts at 10%",["10% is easy: drop a zero. 10% of 240 is 24.","Then build: 5% is half of that, 20% is double, 25% is a quarter, 75% is three quarters, 15% is 10% + 5%."]],tip:"Find 10% first (drop a zero), then halve, double or add to get there."},
+  {t:"Fractions of numbers",d:"Divide by the bottom, times the top.",m:5,idea:["Bottom divides, top multiplies",["3/4 of 48: one quarter is 48 ÷ 4 = 12, and three of them is 36."]],tip:"Find one part first: divide by the bottom number. Then multiply by the top."},
+  {t:"Squares and bigger products",d:"Split one side of the multiplication.",m:6,idea:["Split one number, multiply both parts",["24 × 11 = 24 × 10 + 24 = 264.","23² is 23 × 23 = 23 × 20 + 23 × 3 = 460 + 69 = 529."]],tip:"Split one of the numbers into tens and ones, multiply each part, then add."},
+  {t:"Two steps",d:"Hold one result while you work out the next.",m:7,idea:["Say the first answer to yourself",["For 15% of 240, plus 37: first find 15% (24 + 12 = 36). Hold onto 36. Then add 37."]],tip:"Do the first step and say its answer to yourself before starting the second."}]},
+ /* old:1 = earlier drill style, hidden from the tabs (see chrome() in ui/routing.js) */
+ spanish:{name:"Spanish",c:"#1593e0",cd:"#0b6fb0",lang:"spanish",units:lu("Spanish"),old:1},
+ french:{name:"French",c:"#1593e0",cd:"#0b6fb0",lang:"french",units:lu("French"),old:1},
+ german:{name:"German",c:"#1593e0",cd:"#0b6fb0",lang:"german",units:lu("German"),old:1}};
+
+const kindOf=(T,u)=>u.k||T.kind;
+const nLessons=(T,u)=>u.ls?u.ls.length:3;
+
+/* ================= State ================= */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return day(d)};
+const fresh=()=>({v:1,xp:0,streak:0,last:"",dd:"",dxp:0,skips:0,tr:{},weak:{},seen:{},updated:0});
+let S=fresh();
+try{const o=JSON.parse(localStorage.getItem("gate_state")||"null");if(o&&o.v===1)S=o}catch(e){}
+if(S.tr.music&&!S.tr.read){S.tr.read={u:0,l:0}}
+const tp=t=>S.tr[t]??={u:0,l:0};
+let docRef=null,saving=Promise.resolve(),synced=false;
+function save(){S.updated=Date.now();try{localStorage.setItem("gate_state",JSON.stringify(S))}catch(e){}
+  if(docRef){const copy=JSON.parse(JSON.stringify(S));saving=saving.then(()=>docRef.set(copy)).catch(()=>{})}}
+(async()=>{try{
+  const c=window.claude;if(!c?.use)return;
+  const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  docRef=d.doc("data/users/"+id+"/state");
+  const snap=await docRef.get();
+  if(snap.exists){const r=snap.data();if(r&&r.v===1&&(r.updated||0)>(S.updated||0)){S=JSON.parse(JSON.stringify(r));try{localStorage.setItem("gate_state",JSON.stringify(S))}catch(e){}}}
+  else if(!snap.metadata?.fromCache&&S.updated)save();
+  synced=true;if(view==="home")home();else chrome();
+}catch(e){}})();
+
+/* ================= Routing ================= */
+let app=null,track="italian",view="home";
+function readHash(){const p=location.hash.slice(1).toLowerCase().split("-");app=p.find(x=>APPS[x])||null;
+  let t=p.find(x=>TR[x]||x==="music");if(t==="music")t="read";
+  let saved=null;try{saved=localStorage.getItem("gate_track")}catch(e){}if(saved==="music")saved="read";
+  track=t||(TR[saved]?saved:"italian");try{localStorage.setItem("gate_track",track)}catch(e){}}
+function setHash(){const h=(app?app+"-":"")+track;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);readHash();home()}
+function chrome(){
+  const live=S.last===day()||S.last===yday(),T=TR[track];
+  $("streak").textContent=live?S.streak:0;$("xp").textContent=S.xp;
+  $("title").textContent=app?"Before "+APPS[app][0]:"Social Learning";
+  /* Old drill tracks (old:1) are hidden from the tabs, but their links (#spanish, #instagram-french…) and saved progress still work; their tab shows only while one is open. */
+  const ks=Object.keys(TR).filter(k=>!TR[k].old||k===track);
+  $("tabs").innerHTML=ks.map((k,i)=>(i>0&&TR[k].old&&!TR[ks[i-1]].old?'<span class="sep"></span>':"")+`<button data-t="${k}" class="${k===track?"sel":""}">${TR[k].name}</button>`).join("");
+  $("tabs").style.display=view==="home"?"":"none";
+  document.documentElement.style.setProperty("--tc",T.c);document.documentElement.style.setProperty("--tcd",T.cd);
+}
+$("tabs").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(t){track=t;setHash()}});
+
+/* ================= Icons ================= */
+const IC={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ x:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+ think:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg>'};
+
+/* ================= Home / path ================= */
+const OFF=[0,56,-56,0];
+function home(){view="home";chrome();const T=TR[track],P=tp(track),units=T.units,dg=S.dd===day()?S.dxp:0;
+  const mastered=P.u>=units.length,last=units.length-1;
+  const nodes=(ui)=>Array.from({length:nLessons(T,units[ui])},(_,li)=>{
+    const done=ui<P.u||(ui===P.u&&li<P.l),cur=ui===P.u&&li===P.l,lock=!done&&!cur;
+    return `<button class="node ${done?"done":lock?"lock":"cur"}" data-u="${ui}" data-l="${li}" style="transform:translateX(${OFF[li%4]}px)" aria-label="Unit ${ui+1} lesson ${li+1}${done?", done":lock?", locked":""}" ${lock?"disabled":""}>${cur?'<span class="pop">Start</span>':""}${done?IC.check:lock?IC.lock:IC.star}</button>`}).join("");
+  $("view").innerHTML=`<div class="wrap">
+   ${T.intro?`<p class="intro">${T.intro}<small>${T.introSub}</small></p>`:""}
+   <div class="goal"><b>Daily goal</b><small>${dg>=30?"Done for today. Nice.":`${dg} of 30 XP today`}</small><div class="meter"><i style="width:${Math.min(100,dg/30*100)}%"></i></div></div>
+   ${mastered?`<div class="mastered">You've finished every unit in ${T.name}. Lessons now mix review from the whole path.</div>`:""}
+   ${track==="read"?`<div class="instr"><b>Play notes on</b><div class="pick" id="inst">${["piano","violin"].map(k=>`<button data-i="${k}" class="${(S.inst||"piano")===k?"sel":""}">${k==="piano"?"Piano":"Violin"}</button>`).join("")}</div></div>`:""}
+   <button class="cta" id="go">${mastered?"Practice":"Start lesson"} · Unit ${Math.min(P.u,last)+1}</button>
+   ${units.map((u,i)=>`<section class="unit ${i>P.u?"locked":""}"><div class="uh"><small>Unit ${i+1}</small><h3>${u.t}</h3><p>${u.d}</p></div><div class="nodes">${nodes(i)}</div></section>`).join("")}
+   <section class="setup" id="setup"><h3>Put it in front of Instagram</h3><p>Every time you open Instagram, you'll get one quick puzzle first. It takes about a minute to set up on an iPhone.</p>
+   <ol class="steps3">
+    <li><b>Pick what you're learning.</b> Tap a skill at the top of this page. Right now it's <b>${esc(T.name)}</b>. Your puzzles come from whichever skill you picked last.</li>
+    <li><b>Add the shortcut.</b> ${SHORTCUT?`<a class="cta sc" href="${SHORTCUT}" target="_blank" rel="noopener">Get the Instagram shortcut</a>Then tap <b>Add Shortcut</b>.`:`<span class="soon">The shortcut link is coming soon.</span>`}</li>
+    <li><b>Make it run when Instagram opens.</b> In the Shortcuts app: <b>Automation</b> → <b>+</b> → <b>App</b> → choose <b>Instagram</b> → tick <b>Is Opened</b> → <b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b> → <b>Add Action</b> → search <b>Run Shortcut</b> → tap the blue <b>Shortcut</b> word → choose <b>Social Learning – Instagram</b> → <b>Done</b>.</li>
+   </ol>
+   <details class="tips"><summary>Stuck? Tips for older iPhones</summary>
+    <p>No search bar? Tap <b>Add Action</b> (or <b>+</b>) under the actions. The search box is at the top of the panel that slides up.</p>
+    <p>If it asks <b>Allow Paste?</b> the first time, tap <b>Allow Paste</b>. That's how the shortcut knows you've already done your puzzle.</p>
+    <p>Android: use a free app like MacroDroid. Trigger: Application Launched → Instagram. Action: Open Website → <code>https://claude.ai/artifact/Ps67wtaXiHdJBYy5qc4Mbg#instagram</code>.</p></details>
+   <details class="tips"><summary>Other apps (TikTok, X, YouTube…)</summary>
+    <p>Pick the app, and use this ending on the page's link in an Open URLs action:</p>
+    <div class="pick" id="apps">${Object.entries(APPS).map(([k,v])=>`<button data-k="${k}" class="${k===app?"sel":""}">${v[0]}</button>`).join("")}</div>
+    <div class="linkbox"><code>#${(app?app+"-":"")+track}</code></div></details>
+   <p class="sync">${synced?"Progress is saved to your Claude account.":"Progress is saved in this browser. Sign in to Claude to keep it across devices."} You've closed an app instead ${S.skips} time${S.skips===1?"":"s"}.</p></section></div>`;
+  $("go").addEventListener("click",()=>start(Math.min(P.u,last),mastered,false,P.l));
+  $("view").querySelectorAll(".node:not(.lock)").forEach(b=>b.addEventListener("click",()=>start(+b.dataset.u,false,false,+b.dataset.l)));
+  $("apps").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(k){app=app===k?null:k;setHash()}});
+  $("inst")?.addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.i;if(k){S.inst=k;save();home()}});
+  scrollTo(0,0);
+}
+
+/* ================= Lesson engine ================= */
+let L=null;
+function start(ui,review,quick=false,li=0){
+  const T=TR[track];if(review){ui=rnd(T.units.length);li=rnd(nLessons(T,T.units[ui]))}
+  const unit=T.units[ui],kind=kindOf(T,unit),K=KINDS[kind];li=Math.min(li,nLessons(T,unit)-1);
+  let items=K.make(unit,T,li,quick,ui);
+  const graded=items.filter(x=>!x.idea).length;
+  L={ui,li,unit,K,kind,queue:items,need:items.length,graded,done:0,miss:0,hints:0,review,quick};
+  view="lesson";chrome();
+  $("view").innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Quit lesson">${IC.x}</button><div class="lbar"><i id="lb"></i></div></div><div id="qa"></div></div><div class="foot" id="foot"><div class="in2"><p class="fb" id="fb" hidden></p><p class="fd" id="fd" hidden></p><button class="check" id="chk" disabled>Check</button></div></div>`;
+  $("quit").addEventListener("click",home);
+  next();scrollTo(0,0);
+}
+let onCheck=null;
+const bar=()=>{const b=$("lb");if(b)b.style.width=(L.done/L.need*100)+"%"};
+function footReset(){const f=$("foot");f.className="foot";$("fb").hidden=$("fd").hidden=true;const c=$("chk");c.textContent="Check";c.disabled=true;onCheck=null}
+$("view").addEventListener("click",e=>{if(e.target.id==="chk"&&onCheck)onCheck()});
+function ready(fn){const c=$("chk");if(!c)return;c.disabled=!fn;onCheck=fn}
+const checking=()=>$("chk")&&$("chk").textContent==="Check";
+function next(){
+  bar();
+  if(!L.queue.length)return finish();
+  footReset();L.item=L.queue.shift();L.tries=0;const qa=$("qa");qa.innerHTML="";scrollTo(0,0);
+  if(L.item.idea)return idea(L.item,qa);
+  L.K.render(L.item,qa,L.unit);
+}
+/* An idea card: one thought, then "Got it" */
+function idea(it,qa){
+  qa.innerHTML=`<article class="idea ${it.rem?"rem":""}"><span class="lab">${IC.bulb}${it.rem?"Remember":"New idea"}</span><h2>${it.h}</h2>${it.b.map(p=>`<p>${p}</p>`).join("")}
+   ${it.ex?`<div class="ex">${it.ex.map(e=>{const [a,b]=e.split(">");return `<div><span>${mk(a)}</span><span>→</span><span>${mk(b)}</span></div>`}).join("")}</div>`:""}
+   ${it.kbd?piano(it.kbd):""}</article>${it.rem?"":`<p class="think">Take your time. You'll use this right away.</p>`}`;
+  const f=$("foot");f.className="foot idea-foot";const c=$("chk");c.textContent=it.rem?"Continue":"Got it";c.disabled=false;
+  onCheck=()=>{L.done++;next()};
+}
+const mk=s=>esc(s).replace(/\[([^\]]*)\]/g,"<mark>$1</mark>");
+/* Piano keyboard, C to B, with keys lit up */
+const FLAT={Db:"C#",Eb:"D#",Gb:"F#",Ab:"G#",Bb:"A#"};
+function piano(hl){
+  const on=new Set(hl.map(n=>FLAT[n]||n)),W="CDEFGAB",B={1:"C#",2:"D#",4:"F#",5:"G#",6:"A#"},w=44,h=132;
+  let s=`<svg class="piano" viewBox="0 0 ${w*7+2} ${h+2}" role="img" aria-label="Piano keys${hl.length?": "+hl.join(", ")+" highlighted":""}">`;
+  [...W].forEach((n,i)=>{const lit=on.has(n);s+=`<rect x="${i*w+1}" y="1" width="${w}" height="${h}" rx="5" fill="${lit?"var(--tc)":"#fff"}" stroke="#2a2d33" stroke-width="1.5"/><text x="${i*w+1+w/2}" y="${h-12}" text-anchor="middle" font-size="15" font-weight="800" fill="${lit?"#fff":"#2a2d33"}" font-family="Plus Jakarta Sans,sans-serif">${n}</text>`});
+  for(const k in B){const x=k*w+1-14,lit=on.has(B[k]);s+=`<rect x="${x}" y="1" width="28" height="${h*.6}" rx="4" fill="${lit?"var(--tc)":"#1d1f24"}" stroke="#1d1f24"/>${lit?`<text x="${x+14}" y="${h*.6-10}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,sans-serif">${B[k].replace("#","♯")}</text>`:""}`}
+  return s+"</svg>";
+}
+/* Feedback: right, a hint to think again, or the answer after thinking */
+function correct(note){
+  L.done++;bar();const f=$("foot"),c=$("chk");f.className="foot good";
+  $("fb").innerHTML=IC.check+(L.tries?pick(["There it is.","You found it.","That's it."]):pick(["Nice!","Correct!","Exactly.","You got it!"]));$("fb").hidden=false;
+  if(note){$("fd").innerHTML=note;$("fd").hidden=false}
+  if(L.K.weak)L.K.weak(L.item,true);
+  c.textContent="Continue";c.disabled=false;onCheck=next;c.focus();
+}
+function hint(text,retry){
+  L.hints++;L.tries++;const f=$("foot"),c=$("chk");f.className="foot hint";
+  $("fb").innerHTML=IC.think+pick(["Think again","Not quite. Think it through","Look again"]);$("fb").hidden=false;
+  $("fd").innerHTML=text;$("fd").hidden=false;
+  c.textContent="Try again";c.disabled=false;onCheck=()=>{footReset();retry()};c.focus();
+}
+function reveal(text,requeue=true){
+  L.miss++;if(requeue)L.queue.push(Object.assign({},L.item,{again:1}));
+  const f=$("foot"),c=$("chk");f.className="foot bad";
+  $("fb").innerHTML=pick(["Here's how it goes","Let's see it"]);$("fb").hidden=false;$("fd").innerHTML=text;$("fd").hidden=false;
+  if(L.K.weak)L.K.weak(L.item,false);
+  c.textContent="Continue";c.disabled=false;onCheck=next;c.focus();
+}
+/* old-style answer for drill tracks */
+function answer(ok,shown,retry=true){if(ok)correct();else{L.tries=9;reveal(esc(shown||""),retry)}}
+
+function finish(){
+  const T=TR[track],P=tp(track),units=T.units;
+  const allow=L.quick?(L.kind==="ch"?2:1):L.kind==="ch"?4:Math.max(2,Math.round(L.graded*.34)),pass=L.miss<=allow,perfect=L.miss===0&&L.hints===0;
+  let gained=L.quick?(pass?10:5):pass?(perfect?15:10):5,unitDone=false;
+  if(pass&&!L.quick&&!L.review&&L.ui===P.u&&L.li===P.l){P.l++;if(P.l>=nLessons(T,units[P.u])){P.u++;P.l=0;unitDone=true}}
+  const today=day();
+  if(S.last!==today){S.streak=S.last===yday()?S.streak+1:1;S.last=today}
+  if(S.dd!==today){S.dd=today;S.dxp=0}
+  S.xp+=gained;S.dxp+=gained;save();
+  view="result";chrome();
+  const cu=units[Math.min(P.u,units.length-1)];
+  if(L.quick&&app){
+    $("view").innerHTML=`<div class="result"><div class="badge" style="${pass?"":"background:var(--grad);box-shadow:0 6px 0 var(--tcd)"}">${pass?IC.check:IC.star}</div>
+     <h2>${pass?"Task complete!":"Done. Good thinking."}</h2><p>+${gained} XP. Your ${T.name} path is on Unit ${Math.min(P.u,units.length-1)+1}: ${cu.t}.</p>
+     <a class="cta" href="${APPS[app][1]}" target="_blank" rel="noopener" data-unlock>Continue to ${APPS[app][0]}</a>
+     <button class="btn2" id="path">Go to my learning path</button>
+     <button class="btn2" id="skip">I'm good, close ${APPS[app][0]}</button></div>`;
+    $("path").addEventListener("click",()=>{S.skips++;save();home()});
+    $("skip").addEventListener("click",skipped);
+    return scrollTo(0,0);
+  }
+  const acc=L.graded?Math.round(Math.max(0,L.graded-L.miss)/L.graded*100):100,nu=units[P.u];
+  const msg=unitDone?(nu?`Unit complete. Next up: ${nu.t}.`:`You finished the whole ${T.name} path.`):pass?(perfect?"Every answer found on the first try.":L.hints?"You thought your way through. That's how it sticks.":"Lesson complete."):"This lesson will come up again. Working it out a second time is how it sticks.";
+  $("view").innerHTML=`<div class="result"><div class="badge" style="${pass?"":"background:var(--grad);box-shadow:0 6px 0 var(--tcd)"}">${pass?IC.trophy:IC.star}</div>
+   <h2>${unitDone?"Unit complete!":pass?"Lesson complete!":"Good effort"}</h2><p>${msg}</p>
+   <div class="tiles"><div><b>+${gained}</b><span>XP</span></div><div><b>${acc}%</b><span>Found</span></div><div><b>${S.streak}</b><span>Day streak</span></div></div>
+   <button class="cta" id="more">Next lesson</button><button class="btn2" id="back">Back to path</button>
+   ${app?`<a class="btn2" href="${APPS[app][1]}" target="_blank" rel="noopener" data-unlock>Continue to ${APPS[app][0]}</a>`:""}</div>`;
+  $("more").addEventListener("click",()=>{const Q=tp(track);start(Math.min(Q.u,units.length-1),Q.u>=units.length,false,Q.l)});
+  $("back").addEventListener("click",home);
+  scrollTo(0,0);
+}
+function skipped(){S.skips++;save();$("view").innerHTML=`<div class="result"><div class="badge">${IC.check}</div><h2>That's a win.</h2><p>You chose not to open ${APPS[app][0]}. You've done that ${S.skips} time${S.skips===1?"":"s"} now.</p><button class="btn2" id="back2">Go to my learning path</button></div>`;$("back2").addEventListener("click",home)}
+
+/* ================= Kinds ================= */
+const KINDS={};
+
+/* ---- Typed thinking prompts (Italian, music theory) ---- */
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/\be'(?=\s|$)/g,"è").replace(/[¿¡?!.,;:"]/g," ").replace(/\s+/g," ").trim();
+const bare=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const noPro=s=>(" "+s+" ").replace(/ (io|tu|lui|lei) /g," ").trim();
+const notes=s=>{s=s.replace(/♯/g,"#").replace(/♭/g,"b").toLowerCase().replace(/\s*sharp/g,"#").replace(/\s*flat/g,"b").replace(/[,\-]/g," ").trim();
+  const out=[];for(const ch of s.split(/\s+/)){const re=/([a-g])(#|b(?![#]))?/g;let m,used="";while((m=re.exec(ch))){out.push(m[1].toUpperCase()+(m[2]||""));used+=m[0]}if(used.length!==ch.length)return null}return out.join(" ")};
+KINDS.ty={
+ make(u,T,li,quick,ui){
+  if(!quick){const steps=u.ls[li].slice();if(li>0){const first=u.ls[li].find(s=>s.idea);if(!first||u.ls[li].indexOf(first)>0){const prev=u.ls[0][0];steps.unshift(Object.assign({},prev,{rem:1,b:[prev.b[0]]}))}}return steps.map(s=>Object.assign({},s))}
+  const P=tp(track),pool=[];T.units.forEach((un,i)=>un.ls.forEach((ls,j)=>{if(i<P.u||(i===P.u&&j<P.l))ls.forEach(s=>{if(!s.idea)pool.push(s)})}));
+  if(pool.length)return [Object.assign({},pick(pool))];
+  /* nothing learned yet: one question from the current lesson, with its idea as a one-line cue */
+  const cur=T.units[Math.min(P.u,T.units.length-1)].ls[P.l]||T.units[0].ls[0];let cue="";
+  for(const s of cur){if(s.idea)cue=s.b[0];else return [Object.assign({},s,{cue})]}return []},
+ render(it,qa){
+  const T=TR[track],isNote=T.notes&&it.a.every(a=>notes(a)!==null&&/^[A-G]/.test(a));
+  qa.innerHTML=`<div class="prompt"><small>${esc(T.ask)}${T.notes?"":"…"}</small><div class="word">${esc(it.p)}</div></div>${it.cue?`<p class="sub" style="margin:12px 2px 0">Tip: ${it.cue}</p>`:""}
+   <form id="tf" autocomplete="off"><input class="in" id="ti" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${T.notes?(isNote?"Type the note, like F# or Bb":"Type your answer"):"Type it in Italian"}" aria-label="Your answer" lang="${T.notes?"en":"it"}"></form>
+   ${isNote?`<div class="keys" id="keys">${"ABCDEFG".split("").map(n=>`<button type="button" data-k="${n}">${n}</button>`).join("")}<button type="button" data-k="#">♯</button><button type="button" data-k="b">♭</button><button type="button" class="w2" data-k=" ">space</button><button type="button" class="w2" data-k="del" aria-label="Delete">⌫</button></div>`:""}`;
+  const inp=$("ti");inp.focus();
+  const upd=()=>ready(inp.value.trim()?go:null);
+  inp.addEventListener("input",upd);
+  $("keys")?.addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(!k||!checking())return;inp.value=k==="del"?inp.value.slice(0,-1):inp.value+k;upd()});
+  $("tf").addEventListener("submit",e=>{e.preventDefault();if(inp.value.trim()&&checking())go()});
+  const shownA=it.a[0];
+  const go=()=>{
+   const raw=inp.value;let ok=false,note=it.n||"";
+   if(isNote){const v=notes(raw);ok=v!==null&&it.a.some(a=>notes(a)===v);
+     if(!ok&&v!==null){const w=v.toLowerCase();for(const [re,h] of it.x)if(new RegExp(re).test(w))return wrong(h)}}
+   else{const v=noPro(norm(raw)),as=it.a.map(a=>noPro(norm(a)));
+     if(as.includes(v))ok=true;
+     else if(as.map(bare).includes(bare(v))){ok=true;note=`Watch the accent: <b>${esc(shownA)}</b>.`+(/è/.test(shownA)&&!/è/.test(v)?" È with an accent means 'is'. Without it, e means 'and'.":"")+(it.n?" "+it.n:"")}
+     else{for(const [re,h] of it.x)if(new RegExp(re).test(bare(v)))return wrong(h)}}
+   if(ok){inp.disabled=true;return correct(note)}
+   wrong(it.h||"Take it one piece at a time. Which part are you unsure of?");
+  };
+  const wrong=h=>{inp.disabled=true;
+   if(L.tries<1&&!it.again){$("tf").classList.remove("shake");void $("tf").offsetWidth;$("tf").classList.add("shake");hint(esc(h).replace(/&lt;(\/?[bi])&gt;/g,"<$1>"),()=>{inp.disabled=false;inp.focus();inp.select();upd()})}
+   else reveal(`<b>${esc(shownA)}</b>`+(it.h?`<br>${esc(it.h)}`:"")+"<br><span style='opacity:.8'>It'll come back later in this lesson. Find it again then, don't recall it.</span>")};
+ }};
+
+/* ---- Reading music, by counting from a landmark ---- */
+let vexP=null;
+const loadVex=()=>vexP??=new Promise((ok,no)=>{if(window.Vex)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js";s.onload=ok;s.onerror=()=>{vexP=null;no()};document.head.appendChild(s)});
+const LET="CDEFGAB";
+const noteOf=(clef,s)=>{const idx=(clef==="bass"?18:30)+s;return {l:LET[idx%7],o:Math.floor(idx/7)}};
+function staff(box,clef,ns){
+  const VF=Vex.Flow,w=Math.min(box.clientWidth||340,400);box.innerHTML="";
+  const r=new VF.Renderer(box,VF.Renderer.Backends.SVG),z=1.5;r.resize(w,196);const ctx=r.getContext();ctx.scale(z,z);ctx.setFillStyle("#16181d");ctx.setStrokeStyle("#16181d");
+  const sw=w/z-20,st=new VF.Stave(10,6,sw,{space_above_staff_ln:3.5});st.addClef(clef);st.setContext(ctx).draw();
+  const sn=ns.map(n=>{const x=new VF.StaveNote({clef,keys:[n.l.toLowerCase()+(n.a||"")+"/"+n.o],duration:"w"});if(n.a)x.addModifier(new VF.Accidental(n.a),0);if(n.ghost)x.setStyle({fillStyle:"#9aa0ab",strokeStyle:"#9aa0ab"});return x});
+  const t=sn.length===1?[new VF.GhostNote({duration:"w"}),sn[0],new VF.GhostNote({duration:"w"})]:sn;
+  const voice=new VF.Voice({num_beats:4*t.length,beat_value:4}).setMode(VF.Voice.Mode.SOFT);voice.addTickables(t);
+  new VF.Formatter().joinVoices([voice]).format([voice],st.getNoteEndX()-st.getNoteStartX()-30);voice.draw(ctx,st);
+}
+const RM=[
+ ()=>({c:"treble",s:pick([1,2,3,2])}),
+ ()=>({c:"treble",s:pick([0,2,4,6,8])}),
+ ()=>({c:"treble",s:pick([-1,1,3,5,7,9])}),
+ ()=>({c:"treble",s:rnd(11)-1}),
+ ()=>({c:"bass",s:rnd(11)-1}),
+ ()=>({c:pick(["treble","bass"]),s:pick([-4,-3,-2,10,11,12])}),
+ ()=>{const c=pick(["treble","treble","bass"]),s=rnd(9),l=noteOf(c,s).l,ok=["#","b"].filter(a=>!(a==="#"&&"EB".includes(l))&&!(a==="b"&&"CF".includes(l)));return{c,s,a:pick(ok)}}];
+KINDS.rm={
+ make(u,T,li,quick){const items=Array.from({length:quick?1:5},()=>RM[u.m]());
+  if(quick)return items;const [h,b]=u.idea;return [li===0?C(h,b):Object.assign(C(h,[b[0]]),{rem:1})].concat(items)},
+ render(it,qa){
+  const anc=it.c==="bass"?6:2,ancL=it.c==="bass"?"F":"G",n=noteOf(it.c,it.s),sym=it.a==="#"?"♯":it.a==="b"?"♭":"",ans=n.l+sym,d=it.s-anc;
+  const path=[];for(let i=1;i<=Math.abs(d);i++)path.push(noteOf(it.c,anc+Math.sign(d)*i).l);
+  const count=d===0?`It's right on the ${ancL} line.`:`From ${ancL}, ${Math.abs(d)} step${Math.abs(d)>1?"s":""} ${d>0?"up":"down"}: ${ancL} → ${path.join(" → ")}.`;
+  const opts=it.a?(()=>{const s=new Set([ans,n.l,n.l+(it.a==="#"?"♭":"♯")]);const nb=LET[(LET.indexOf(n.l)+(Math.random()<.5?1:6))%7];s.add(nb+sym);return shuffle([...s].slice(0,4))})():LET.split("");
+  qa.innerHTML=`<p class="kind">Name this note</p><p class="sub">${it.c==="bass"?"Bass clef: the dots mark F":"Treble clef: the curl marks G"}</p><div class="staff" id="stf"><p class="sub" style="text-align:center;margin:60px 0">Loading notation…</p></div><div class="choices ${opts.length===4?"two":""}" id="ch">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+  const draw=(ghost)=>loadVex().then(()=>{if(L&&L.item===it&&$("stf"))staff($("stf"),it.c,ghost&&d!==0?[{...noteOf(it.c,anc),ghost:1},{...n,a:it.a}]:[{...n,a:it.a}])}).catch(()=>{if($("stf"))$("stf").innerHTML=`<p class="sub" style="text-align:center;margin:40px 12px">The notation couldn't load. Check your connection.</p>`});
+  draw(false);
+  let chosen=null;
+  $("ch").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!checking())return;$("ch").querySelectorAll("button").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");chosen=opts[+b.dataset.i];
+   ready(()=>{if(chosen===ans)return playStep(it,n,ans,L.tries?count:"");
+     if(it.a&&chosen[0]===n.l&&L.tries<1)return hint(`The letter is right. Now look at the sign in front of the note: ${it.a==="#"?"a ♯ raises it":"a ♭ lowers it"}.`,()=>{});
+     if(L.tries<1&&!it.again){draw(true);return hint(`Find ${ancL} first: ${it.c==="bass"?"the line between the two dots":"the line the clef curls around"}. I've shown it in grey. Now count the steps from there: line, space, line…`,()=>{$("ch").querySelectorAll("button").forEach(x=>x.classList.remove("chosen"))})}
+     reveal(`<b>${esc(ans)}</b>. ${esc(count)}${it.a?` Then the ${sym} sign.`:""}`)})});
+ }};
+
+
+/* ---- Play the note you just named: piano or violin ---- */
+const PCL={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midiOf=(l,o,a)=>12*(o+1)+PCL[l]+(a==="#"?1:a==="b"?-1:0);
+const NMS=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+const VS=[["G",55],["D",62],["A",69],["E",76]];
+function pianoSvg(lo,mark,hit){
+  const w=30,h=124,white=[],black=[];let x=0;
+  for(let o=lo;o<=lo+1;o++)for(const l of "CDEFGAB"){const m=midiOf(l,o);white.push(`<rect data-m="${m}" x="${x+1}" y="1" width="${w}" height="${h}" rx="4" fill="${m===mark?"var(--tc)":m===hit?"#ffe3a3":"#fff"}" stroke="#2a2d33" stroke-width="1.4"/>`+(l==="C"?`<text x="${x+1+w/2}" y="${h-10}" text-anchor="middle" font-size="12" font-weight="800" fill="${m===mark?"#fff":m===60?"var(--tc)":"#6a6f7a"}" pointer-events="none" font-family="Plus Jakarta Sans,sans-serif">${m===60?"C·mid":"C"}</text>`:""));
+    if("CDFGA".includes(l)){const bm=m+1;black.push(`<rect data-m="${bm}" x="${x+1+w-9}" y="1" width="18" height="${h*.6}" rx="3" fill="${bm===mark?"var(--tc)":bm===hit?"#c98b00":"#1d1f24"}" stroke="#1d1f24"/>`)}x+=w}
+  return `<svg viewBox="0 0 ${x+2} ${h+2}" role="group" aria-label="Piano keyboard. Tap the key.">${white.join("")}${black.join("")}</svg>`;
+}
+function violinSvg(mark,hit){
+  const xs=[48,108,168,228],y=k=>k===0?26:40+k*25,W=276,H=y(7)+20;
+  let s=`<svg class="vio" viewBox="0 0 ${W} ${H}" role="group" aria-label="Violin fingerboard, first position. Tap where you'd play the note."><rect x="22" y="40" width="232" height="${H-44}" rx="10" fill="#2b211c"/><rect x="22" y="36" width="232" height="6" rx="2" fill="#e8dcc8"/>`;
+  [[2,"1"],[3,"low 2"],[4,"2"],[5,"3"],[7,"4"]].forEach(([k,t])=>{s+=`<line x1="22" x2="254" y1="${y(k)}" y2="${y(k)}" stroke="#e8dcc8" stroke-opacity="${t==="low 2"?.25:.55}" stroke-width="2" ${t==="low 2"?'stroke-dasharray="5 5"':""}/><text x="16" y="${y(k)+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--mute)" font-family="Plus Jakarta Sans,sans-serif">${t}</text>`});
+  VS.forEach(([n,open],i)=>{s+=`<text x="${xs[i]}" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif">${n}</text><line x1="${xs[i]}" x2="${xs[i]}" y1="40" y2="${H-4}" stroke="#d9d4cc" stroke-width="${2.6-i*.4}"/>`;
+    for(let k=0;k<=7;k++){const m=open+k,on=m===mark,ht=m===hit;s+=`<circle data-m="${m}" cx="${xs[i]}" cy="${y(k)}" r="11" fill="${on?"var(--tc)":ht?"#f2a516":k===0?"transparent":"#ffffff22"}" stroke="${on?"#fff":k===0?"var(--mute)":"#ffffff55"}" stroke-width="1.5"/>`}});
+  return s+"</svg>";
+}
+function playStep(it,n,ans,countNote){
+  const inst=S.inst||"piano",m=midiOf(n.l,n.o,it.a);
+  if(inst==="violin"&&(it.c==="bass"||m<55||m>83))return correct(countNote?esc(countNote):"");
+  const f=$("foot"),c=$("chk");f.className="foot good";$("fb").innerHTML=IC.check+`Yes, it's ${esc(ans)}.`;$("fb").hidden=false;
+  $("fd").textContent=countNote?countNote+" ":"";$("fd").textContent+=`Now find it on the ${inst}.`;$("fd").hidden=false;
+  c.textContent=`Play it on the ${inst}`;c.disabled=false;
+  onCheck=()=>{footReset();$("chk").textContent=inst==="piano"?"Tap the key":"Tap where you'd play it";
+   const ch=$("ch");const box=document.createElement("div");box.className="play";box.id="play";ch.replaceWith(box);
+   $("qa").querySelector(".sub").textContent=inst==="piano"?`Find ${ans} on the keyboard.`+(lo<=4&&lo>=3?" Middle C is marked.":""):`Find ${ans} on the fingerboard (first position).`;
+   const lo=m>=60?(m<=83?4:5):(m>=48?3:2);let wrong=0,show=null;
+   const draw=(hit)=>{box.innerHTML=inst==="piano"?pianoSvg(lo,show,hit):violinSvg(show,hit)};draw(null);
+   let solved=false;
+   box.addEventListener("click",e=>{const el=e.target.closest("[data-m]");if(!el||solved)return;const t=+el.dataset.m;
+     if(t===m){solved=true;show=m;draw(null);return correct(inst==="piano"?`${esc(ans)} — ${m===60?"middle C itself":m<60?"below middle C":"above middle C"}.`:`${esc(ans)}: ${VS.filter(v=>m-v[1]>=0&&m-v[1]<=7).map(v=>m-v[1]===0?`open ${v[0]} string`:`${v[0]} string`).join(" or ")}.`)}
+     wrong++;L.hints++;if(wrong>=3)L.miss++;draw(t);
+     const same=(t-m)%12===0,tip=same?(inst==="piano"?`Right letter, wrong octave. The treble clef's G line is the G just above middle C. The bass clef's F line is the F just below it.`:`Right letter, wrong place. On the violin, lower notes sit on the left strings.`)
+       :`That's ${NMS[t%12]}. You're looking for ${ans}, which is ${m>t?"higher":"lower"}.`;
+     if(wrong>=2){show=m;draw(t)}
+     const fd=$("fd");fd.textContent=tip+(wrong>=2?" It's lit up now.":"");fd.hidden=false;$("foot").className="foot hint";$("fb").innerHTML=IC.think+"Look again";$("fb").hidden=false});
+  };
+}
+/* ---- Chess, by asking questions first ---- */
+const PN={k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"};
+KINDS.ch={
+ make(u,T,li,quick){const set=PUZ[u.set],key="c"+u.set,seen=(S.seen[key]??=[]);let pool=set.map((_,i)=>i).filter(i=>!seen.includes(i));const n=quick?1:3;
+  if(pool.length<n){S.seen[key]=[];pool=set.map((_,i)=>i)}
+  const items=shuffle(pool).slice(0,n).map(i=>({i,set:u.set,two:u.set>=3}));
+  if(quick)return items;const [h,b]=u.idea;return [li===0?C(h,b):Object.assign(C(h,[b[0]]),{rem:1})].concat(items)},
+ render(it,qa){
+  const pz=PUZ[it.set][it.i];if(!S.seen["c"+it.set].includes(it.i))S.seen["c"+it.set].push(it.i);
+  const rows=pz.f.split("/").map(r=>r.replace(/\d/g,d=>".".repeat(+d)).split(""));
+  const two=!!pz.r;let phase="ask",stage=0,sel=null,last=[],wrongs=0,lock=false;
+  const sq=(r,c)=>"abcdefgh"[c]+(8-r),rc=s=>[8-+s[1],"abcdefgh".indexOf(s[0])];
+  const mv=(a,b)=>{const[fr,fc]=rc(a),[tr,tc]=rc(b);rows[tr][tc]=rows[fr][fc];rows[fr][fc]=".";last=[a,b]};
+  const sols=()=>stage===0?pz.s:pz.s2;
+  const qText=two?["How many checks does White have right now?",pz.k,"List every white move that attacks the black king: each queen, rook, bishop, knight and pawn. Count the ones that give check."]
+                  :["How many squares can the black king move to right now?",pz.e,"Look at each square touching the king. Is it blocked by a black piece, or attacked by a white one? Count the rest."];
+  qa.innerHTML=`<p class="kind">${two?"Mate in two":"Mate in one"}</p><p class="sub" id="cs">White to move. First, a question.</p><div class="cg-wrap board" id="board"></div><div class="cq" id="cq"><p>${qText[0]}</p><div class="choices nums" id="ch">${[0,1,2,3,4,5,6,7,8,9].slice(0,two?10:6).map(n=>`<button data-n="${n}">${n}${(!two&&n===5)||(two&&n===9)?"+":""}</button>`).join("")}</div></div>`;
+  const draw=()=>{$("board").innerHTML=rows.map((row,r)=>row.map((p,c)=>{const n=sq(r,c),lt=(r+c)%2===0;
+    const pc=p==="."?"":`<piece class="${PN[p.toLowerCase()]} ${p===p.toUpperCase()?"white":"black"}"></piece>`;
+    const s=sols()[0],g=phase==="move"&&wrongs>=2&&n===s.slice(0,2),t=phase==="move"&&wrongs>=3&&n===s.slice(2);
+    return `<button class="sq ${lt?"l":"d"} ${sel===n?"sel":""} ${last.includes(n)?"mv":""} ${g?"glow":""} ${t?"tgt":""}" data-r="${r}" data-c="${c}" aria-label="${n}${p==="."?"":" "+(p===p.toUpperCase()?"white ":"black ")+PN[p.toLowerCase()]}">${pc}${c===0?`<span class="r">${8-r}</span>`:""}${r===7?`<span class="f">${"abcdefgh"[c]}</span>`:""}</button>`}).join("")).join("")};
+  draw();
+  const toMove=(msg)=>{phase="move";$("cq").remove();$("cs").textContent=msg;footReset();$("chk").textContent="Find the move on the board";};
+  let chosen=null;
+  $("ch").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!checking())return;$("ch").querySelectorAll("button").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");chosen=+b.dataset.n;
+   ready(()=>{const want=Math.min(qText[1],two?9:5);
+    if(chosen===want){const f=$("foot");f.className="foot good";$("fb").innerHTML=IC.check+"Right.";$("fb").hidden=false;$("fd").textContent=two?(qText[1]?`${qText[1]} check${qText[1]>1?"s":""}. Now: which first move leaves Black no escape next turn? It might not be a check.`:"No checks at all, so the first move has to be quiet."):(qText[1]?`${qText[1]} escape square${qText[1]>1?"s":""}. Your mating move must cover ${qText[1]>1?"them all":"it"}, and give check.`:"No escape squares at all. So any check that can't be blocked or captured is mate.");$("fd").hidden=false;
+      $("chk").textContent="Find the mate";onCheck=()=>toMove(two?"Find White's first move.":"Find the checkmate.")}
+    else if(L.tries<1)hint(esc(qText[2]),()=>$("ch").querySelectorAll("button").forEach(x=>x.classList.remove("chosen")));
+    else{L.hints++;const f=$("foot");f.className="foot bad";$("fb").textContent=`It's ${qText[1]}.`;$("fb").hidden=false;$("fd").textContent=qText[2];$("fd").hidden=false;$("chk").textContent="Continue";onCheck=()=>toMove(two?"Find White's first move.":"Find the checkmate.")}})});
+  const wrongMsg=()=>{wrongs++;L.hints++;
+    const m=[two&&stage===0?"That doesn't force mate. After it, can the king still slip away? Which square is the problem?":"That's not mate. After that move, could the king escape, block, or capture?",
+             two&&stage===0?"Think about the escape square that ruins your checks. Which piece can take it away? I've highlighted it.":"The highlighted piece gives the mate. Where can it check the king and cover the escape squares?",
+             "The dot shows where it goes. Look at why: which squares does it cover?"][Math.min(wrongs-1,2)];
+    $("cs").textContent=m;if(wrongs>=4)L.miss++};
+  $("board").addEventListener("click",e=>{const b=e.target.closest(".sq");if(!b||lock||phase!=="move")return;const r=+b.dataset.r,c=+b.dataset.c,n=sq(r,c),p=rows[r][c];
+   if(p!=="."&&p===p.toUpperCase()){sel=sel===n?null:n;return draw()}
+   if(!sel)return;
+   if(sols().includes(sel+n)){mv(sel,n);sel=null;wrongs=0;
+     if(two&&stage===0){stage=1;lock=true;draw();$("cs").textContent="Good. Now watch Black's reply…";
+       setTimeout(()=>{mv(pz.r.slice(0,2),pz.r.slice(2));lock=false;draw();$("cs").textContent="Black has replied. Where can the king go now? Deliver mate."},700)}
+     else{lock=true;draw();$("cs").textContent="Checkmate.";correct(two?"Notice how the first move took away the king's room.":"Check, and nowhere to go.")}}
+   else{sel=null;draw();const bd=$("board");bd.classList.remove("shake");void bd.offsetWidth;bd.classList.add("shake");wrongMsg();draw()}
+  });
+ }};
+
+/* ---- Drill tracks (earlier style) ---- */
+const MA=[
+ ()=>{const nz=n=>n%10?n:n+3,a=nz(rnd(70)+20),b=nz(rnd(70)+12),t=b-b%10,o=b%10;if(Math.random()<.5)return[`${a} + ${b}`,a+b,`${a} + ${t} = ${a+t}, then + ${o} = ${a+b}.`];const x=Math.max(a,b),y=Math.min(a,b),yt=y-y%10;return[`${x} − ${y}`,x-y,`${x} − ${yt} = ${x-yt}, then − ${y%10} = ${x-y}.`]},
+ ()=>{const a=rnd(8)+4,b=rnd(8)+4;return[`${a} × ${b}`,a*b,`${a} × ${b-1} = ${a*(b-1)}, plus one more ${a} = ${a*b}.`]},
+ ()=>{const t=rnd(3);if(t<2){const a=rnd(700)+150,r=pick([98,99,198,199,298,397]);return t?[`${a} + ${r}`,a+r,`${a} + ${Math.ceil(r/100)*100} = ${a+Math.ceil(r/100)*100}, then take ${Math.ceil(r/100)*100-r} back: ${a+r}.`]:[`${a+r} − ${r}`,a,`${a+r} − ${Math.ceil(r/100)*100} = ${a+r-Math.ceil(r/100)*100}, then add ${Math.ceil(r/100)*100-r} back: ${a}.`]}
+   const x=rnd(80)+12,y=rnd(7)+3,xt=x-x%10;return[`${x} × ${y}`,x*y,`${xt} × ${y} = ${xt*y}, and ${x%10} × ${y} = ${x%10*y}. Together ${x*y}.`]},
+ ()=>{const b=rnd(10)+3,q=rnd(13)+3;return[`${b*q} ÷ ${b}`,q,`${b} × ${q} = ${b*q}, so the answer is ${q}.`]},
+ ()=>{const p=pick([10,20,25,50,75,5,15]),x=(rnd(24)+2)*20,ten=x/10,ans=x*p/100,w={10:`10% is ${ten}.`,20:`10% is ${ten}, doubled is ${ans}.`,25:`25% is a quarter: ${x} ÷ 4 = ${ans}.`,50:`50% is half: ${ans}.`,75:`A quarter is ${x/4}, three of them is ${ans}.`,5:`10% is ${ten}, half of that is ${ans}.`,15:`10% is ${ten}, 5% is ${ten/2}, together ${ans}.`};return[`${p}% of ${x}`,ans,w[p]]},
+ ()=>{const d=pick([2,3,4,5,8]),n=rnd(d-1)+1,k=rnd(14)+2;return[`${n}/${d} of ${d*k}`,n*k,`One part: ${d*k} ÷ ${d} = ${k}. ${n} part${n>1?"s":""}: ${n*k}.`]},
+ ()=>{if(Math.random()<.4){const a=rnd(14)+12,at=a-a%10;return[`${a}²`,a*a,`${a} × ${at} = ${a*at}, and ${a} × ${a%10} = ${a*(a%10)}. Together ${a*a}.`]}const a=rnd(9)+12,b=pick([11,12,15,21]),bt=b-b%10;return[`${a} × ${b}`,a*b,`${a} × ${bt} = ${a*bt}, and ${a} × ${b%10} = ${a*(b%10)}. Together ${a*b}.`]},
+ ()=>{if(Math.random()<.5){const p=pick([10,15,20,25,50]),x=(rnd(20)+2)*20,y=rnd(60)+11,f=x*p/100;return[`${p}% of ${x}, plus ${y}`,f+y,`First: ${p}% of ${x} is ${f}. Then ${f} + ${y} = ${f+y}.`]}const a=rnd(8)+4,b=rnd(8)+6,c=rnd(Math.min(40,a*b-10))+5;return[`${a} × ${b} − ${c}`,a*b-c,`First: ${a} × ${b} = ${a*b}. Then ${a*b} − ${c} = ${a*b-c}.`]}];
+KINDS.ma={
+ make(u,T,li,quick){const items=Array.from({length:quick?1:5},()=>MA[u.m]());if(quick||!u.idea)return items;const [h,b]=u.idea;return [li===0?C(h,b):Object.assign(C(h,[b[0]]),{rem:1})].concat(items)},
+ render(it,qa,u){
+  qa.innerHTML=`<p class="kind">Solve it in your head</p><p class="sub">${u.idea?esc(u.t)+". ":""}No calculator.</p><div class="prompt"><div class="word">${esc(it[0])}</div></div><form id="mf"><input class="in" id="ma" inputmode="numeric" autocomplete="off" placeholder="Your answer" aria-label="Your answer"></form>`;
+  const inp=$("ma");inp.focus();
+  const upd=()=>ready(inp.value.trim()?go:null);
+  inp.addEventListener("input",upd);
+  const go=()=>{inp.disabled=true;if(+inp.value.trim()===it[1])return correct(L.tries&&it[2]?esc(it[2]):"");
+    if(L.tries<1&&!it.again&&u.tip)return hint(esc(u.tip),()=>{inp.disabled=false;inp.select();inp.focus();upd()});
+    L.tries=9;reveal(`<b>${esc(it[0])} = ${it[1]}</b>`+(it[2]?`<br>${esc(it[2])}`:""))};
+  $("mf").addEventListener("submit",e=>{e.preventDefault();if(inp.value.trim()&&checking())go()});
+ }};
+const lnorm=s=>s.toLowerCase().replace(/[¿¡?!.,;:]/g,"").replace(/’/g,"'").replace(/\s+/g," ").trim();
+const lbare=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
+const noArt=s=>s.replace(/^(el|la|los|las|le|les|l'|der|die|das|un|una|une)\s*/,"");
+const wk=t=>S.weak[t]??={};
+function langItems(T,u,quick){
+  const D=LANG[T.lang],W=wk(T.lang),k=u.k,N=quick?1:5;
+  const weak=Object.keys(W).filter(x=>W[x]>0&&x.startsWith(k==="lph"?"p:":"v:")).slice(0,quick?0:2);
+  const fromKey=x=>{const [t,f]=[x[0],x.slice(2)];const src=t==="p"?D.p:D.v;return src.find(e=>e[0]===f)};
+  if(k==="lw1"||k==="lw2"){const pool=k==="lw1"?D.v.slice(0,20):D.v.slice(20);
+    const it=shuffle(pool.slice()).slice(0,N-weak.length).map(e=>({t:k==="lw1"?"fe":"ef",e,src:"v"}));
+    return shuffle(it.concat(weak.map(x=>({t:"fe",e:fromKey(x),src:"v"})).filter(x=>x.e)))}
+  if(k==="lph")return shuffle(D.p.slice()).slice(0,N).map(e=>({t:pick(["fe","ef"]),e,src:"p"}));
+  if(k==="lty"){const it=shuffle(D.v.slice()).slice(0,N-weak.length).map(e=>({t:"ty",e,src:"v"}));return it.concat(weak.map(x=>({t:"ty",e:fromKey(x),src:"v"})).filter(x=>x.e))}
+  if(k==="lsb")return shuffle(D.s.slice()).slice(0,quick?1:4).map(e=>({t:"sb",e}));
+  const ps=shuffle([0,1,2]).slice(0,quick?1:2),qs=ps.flatMap(i=>RQ[i].map(q=>({t:"rd",p:D.r[i],q})));return quick?qs.slice(0,1):qs;
+}
+KINDS.lw1=KINDS.lw2=KINDS.lph=KINDS.lty=KINDS.lsb=KINDS.lrd={
+ make(u,T,li,quick){return langItems(T,u,quick)},
+ weak(it,ok){if(!it.e||!it.src)return;const W=wk(TR[track].lang),key=it.src+":"+it.e[0];if(ok){if(W[key]){W[key]--;if(W[key]<=0)delete W[key]}}else W[key]=(W[key]||0)+2},
+ render(it,qa){
+  const D=LANG[TR[track].lang];
+  const pickUI=(opts,a,shown)=>$("ch").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!checking())return;$("ch").querySelectorAll("button").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");const c=opts[+b.dataset.i];ready(()=>answer(c===a,shown))});
+  if(it.t==="fe"||it.t==="ef"){
+   const fe=it.t==="fe",src=it.src==="p"?D.p:D.v,a=fe?it.e[1]:it.e[0];
+   const opts=shuffle([a,...shuffle(src.filter(x=>x!==it.e)).slice(0,3).map(x=>fe?x[1]:x[0])]);
+   qa.innerHTML=`<p class="kind">${fe?"What does this mean?":"How do you say this in "+D.name+"?"}</p><p class="sub">${fe?D.name+" → English":"English → "+D.name}</p><div class="prompt"><div class="word">${esc(fe?it.e[0]:it.e[1])}</div></div><div class="choices two" id="ch">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+   pickUI(opts,a,`${it.e[0]} = ${it.e[1]}`);
+  }else if(it.t==="ty"){
+   qa.innerHTML=`<p class="kind">Type this in ${D.name}</p><p class="sub">The article (like el, le or der) is optional.</p><div class="prompt"><div class="word">${esc(it.e[1])}</div></div><form id="tf"><input class="in" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in ${D.name}" aria-label="Your answer"></form>`;
+   const inp=$("ti");inp.focus();
+   const go=()=>{inp.disabled=true;const v=noArt(lnorm(inp.value)),g=noArt(lnorm(it.e[0]));
+     if(v===g)answer(true);
+     else if(lbare(v)===lbare(g)){correct("Watch the accents: "+esc(it.e[0]))}
+     else answer(false,"Correct answer: "+it.e[0])};
+   inp.addEventListener("input",()=>ready(inp.value.trim()?go:null));
+   $("tf").addEventListener("submit",e=>{e.preventDefault();if(inp.value.trim()&&checking())go()});
+  }else if(it.t==="sb"){
+   const words=it.e[0].split(" "),others=[...new Set(D.s.filter(x=>x!==it.e).flatMap(x=>x[0].split(" ")))].filter(w=>!words.includes(w));
+   const bank=shuffle(words.concat(shuffle(others).slice(0,3)));const chosen=[];
+   qa.innerHTML=`<p class="kind">Write this in ${D.name}</p><div class="prompt"><div class="word">${esc(it.e[1])}</div></div><div class="answer" id="ans" aria-label="Your sentence"></div><div class="bank" id="bank">${bank.map((w,i)=>`<button class="tile" data-i="${i}">${esc(w)}</button>`).join("")}</div>`;
+   const paint=()=>{$("ans").innerHTML=chosen.map((i,k)=>`<button class="tile" data-k="${k}">${esc(bank[i])}</button>`).join("");
+     $("bank").querySelectorAll(".tile").forEach(t=>t.classList.toggle("used",chosen.includes(+t.dataset.i)));
+     ready(chosen.length?()=>answer(chosen.map(i=>bank[i]).join(" ")===it.e[0],"Correct answer: "+it.e[0]):null)};
+   $("bank").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t||!checking())return;const i=+t.dataset.i;if(!chosen.includes(i)){chosen.push(i);paint()}});
+   $("ans").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t||!checking())return;chosen.splice(+t.dataset.k,1);paint()});
+  }else{
+   const [q,...o]=it.q,opts=shuffle(o.slice());
+   qa.innerHTML=`<p class="kind">Read and answer</p><div class="passage" lang="${{spanish:"es",french:"fr",german:"de"}[TR[track].lang]}">${esc(it.p)}</div><p class="q2">${esc(q)}</p><div class="choices two" id="ch">${opts.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
+   pickUI(opts,o[0],"Correct answer: "+o[0]);
+  }
+ }};
+
+/* Continue to the app: leave a pass word on the clipboard so the Shortcut lets the app open once */
+document.addEventListener("click",e=>{if(e.target.closest("[data-unlock]")){try{navigator.clipboard?.writeText("social-learning-unlock").catch(()=>{})}catch(x){}}},true);
+/* ================= Boot ================= */
+readHash();
+addEventListener("hashchange",()=>{readHash();app?go():home()});
+function go(){const T=TR[track],P=tp(track),n=T.units.length;start(Math.min(P.u,n-1),P.u>=n,true,P.l)}
+app?go():home();
+}
+</script>
+</body>
+</html>

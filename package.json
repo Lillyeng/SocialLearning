@@ -1,0 +1,16 @@
+{
+  "name": "social-learning",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Thinking Method learning app that puts one quick puzzle in front of social media.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "thumbnail": "node tools/thumbnail.js",
+    "puzzles": "node tools/generate-puzzles.js 1 30 60 > tools/u1.json && node tools/generate-puzzles.js 2 30 200 > tools/u2.json && node tools/generate-puzzles.js 3 30 60 > tools/u3.json && node tools/generate-puzzles.js 4 36 240 > tools/u4.json && node tools/generate-puzzles.js 5 36 240 > tools/u5.json",
+    "test:math": "node tests/verify-math.js",
+    "test:ui": "python3 tests/test_ui.py"
+  },
+  "devDependencies": {
+    "chess.js": "1.0.0"
+  }
+}

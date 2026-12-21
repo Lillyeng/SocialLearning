@@ -1,0 +1,11 @@
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0f1218);--card:light-dark(#ffffff,#1a1e26);--line:light-dark(#e1e6ed,#2c323d);--soft:light-dark(#f6f8fb,#222833);--grad:linear-gradient(135deg,#4fd0ff 0%,#1593e0 72%);--ink:light-dark(#16181d,#f1efe9);--mute:light-dark(#6a6f7a,#9aa0ab);--acc:#1593e0;--red:#e5484d;--ok:#1f9d74;--okbg:light-dark(#e3f5ee,#123328);--nobg:light-dark(#fde8e5,#3a1a17);--hibg:light-dark(#fff4d6,#33290f);--hi:light-dark(#9a6400,#f2b84b);--gold:#f2a516;--focus:#3d6bff;--tc:#ef4f3f;--tcd:#c23a2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.02em}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

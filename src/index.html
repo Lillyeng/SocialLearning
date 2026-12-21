@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Learning</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A learning app that opens in front of social media, built on the thinking method: each lesson shows one idea, then asks questions you have to reason your way to, with hints that guide your thinking instead of giving the answer. Tracks for Italian (typed sentences built from patterns), music theory with piano diagrams, reading music on engraved staves, and chess checkmates where you count escape squares first. Unit-by-unit paths with XP and a daily streak, like a language app crossed with a mindful app blocker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.1/assets/chessground.cburnett.css">
+<style>
+/*@include styles/base.css*/
+</style>
+</head>
+<body>
+<style>
+/*@include styles/header.css*/
+</style>
+<header class="bar"><div class="wrap">
+  <div class="logo" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></div>
+  <h1 id="title">Social Learning</h1>
+  <span class="chip fire" title="Day streak"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5A2.5 2.5 0 0 0 13 12c1.7 0 2.5-1.5 2.2-3.5C18 10.5 19 13 19 15a7 7 0 0 1-14 0c0-4 4-6.5 7-13z"/></svg><span id="streak">0</span></span>
+  <span class="chip xp" title="Total XP"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="xp">0</span></span>
+</div></header>
+<nav class="tabs" id="tabs" aria-label="What you're learning"></nav>
+
+<main id="view"></main>
+
+<style>
+/*@include styles/path.css*/
+</style>
+
+<style>
+/*@include styles/lesson.css*/
+</style>
+
+<style>
+/*@include styles/boards.css*/
+</style>
+
+<style>
+/*@include styles/result.css*/
+</style>
+
+<script>
+{
+/*@include js/data/setup.js*/
+/*@include js/data/italian.js*/
+/*@include js/data/theory.js*/
+/*@include js/data/chess.js*/
+/*@include js/data/read.js*/
+/*@include js/data/drill-languages.js*/
+/*@include js/data/tracks.js*/
+/*@include js/engine/state.js*/
+/*@include js/ui/routing.js*/
+/*@include js/ui/icons.js*/
+/*@include js/ui/home.js*/
+/*@include js/engine/lesson.js*/
+/*@include js/kinds/typed.js*/
+/*@include js/kinds/reading.js*/
+/*@include js/kinds/play.js*/
+/*@include js/kinds/chess.js*/
+/*@include js/kinds/math.js*/
+/*@include js/kinds/drills.js*/
+/*@include js/boot.js*/
+}
+</script>
+</body>
+</html>
