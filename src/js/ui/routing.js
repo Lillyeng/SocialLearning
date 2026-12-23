@@ -8,7 +8,6 @@ function setHash(){const h=(app?app+"-":"")+track;if(location.hash.slice(1)!==h)
 function chrome(){
   const live=S.last===day()||S.last===yday(),T=TR[track];
   $("streak").textContent=live?S.streak:0;$("xp").textContent=S.xp;
-  $("brand").href="#"+track;
   $("title").textContent=app?"Before "+APPS[app][0]:"Social Learning";
   /* Old drill tracks (old:1) are hidden from the tabs, but their links (#spanish, #instagram-french…) and saved progress still work; their tab shows only while one is open. */
   const ks=Object.keys(TR).filter(k=>!TR[k].old||k===track);
@@ -17,6 +16,6 @@ function chrome(){
   document.documentElement.style.setProperty("--tc",T.c);document.documentElement.style.setProperty("--tcd",T.cd);
 }
 $("tabs").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(t){track=t;setHash()}});
-/* The logo and title go home: the learning path for the current skill, leaving any lesson, puzzle or setup page. */
-$("brand").addEventListener("click",e=>{e.preventDefault();app=null;history.pushState(null,"","#"+track);readHash();home();scrollTo(0,0)});
+/* The logo and title go home: the setup page (#start), from any lesson or puzzle. */
+$("brand").addEventListener("click",e=>{e.preventDefault();if(location.hash.toLowerCase()!=="#start")history.pushState(null,"","#start");readHash();landing()});
 

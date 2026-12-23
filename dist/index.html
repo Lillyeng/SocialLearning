@@ -49,7 +49,7 @@ svg.i{width:20px;height:20px;flex:none}
 .tabs .sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
 </style>
 <header class="bar"><div class="wrap">
-  <a class="brand" id="brand" href="#" aria-label="Home: your learning path"><div class="logo" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></div>
+  <a class="brand" id="brand" href="#start" aria-label="Home"><div class="logo" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></div>
   <h1 id="title">Social Learning</h1></a>
   <span class="chip fire" title="Day streak"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5A2.5 2.5 0 0 0 13 12c1.7 0 2.5-1.5 2.2-3.5C18 10.5 19 13 19 15a7 7 0 0 1-14 0c0-4 4-6.5 7-13z"/></svg><span id="streak">0</span></span>
   <span class="chip xp" title="Total XP"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="xp">0</span></span>
@@ -655,7 +655,6 @@ function setHash(){const h=(app?app+"-":"")+track;if(location.hash.slice(1)!==h)
 function chrome(){
   const live=S.last===day()||S.last===yday(),T=TR[track];
   $("streak").textContent=live?S.streak:0;$("xp").textContent=S.xp;
-  $("brand").href="#"+track;
   $("title").textContent=app?"Before "+APPS[app][0]:"Social Learning";
   /* Old drill tracks (old:1) are hidden from the tabs, but their links (#spanish, #instagram-french…) and saved progress still work; their tab shows only while one is open. */
   const ks=Object.keys(TR).filter(k=>!TR[k].old||k===track);
@@ -664,8 +663,8 @@ function chrome(){
   document.documentElement.style.setProperty("--tc",T.c);document.documentElement.style.setProperty("--tcd",T.cd);
 }
 $("tabs").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(t){track=t;setHash()}});
-/* The logo and title go home: the learning path for the current skill, leaving any lesson, puzzle or setup page. */
-$("brand").addEventListener("click",e=>{e.preventDefault();app=null;history.pushState(null,"","#"+track);readHash();home();scrollTo(0,0)});
+/* The logo and title go home: the setup page (#start), from any lesson or puzzle. */
+$("brand").addEventListener("click",e=>{e.preventDefault();if(location.hash.toLowerCase()!=="#start")history.pushState(null,"","#start");readHash();landing()});
 
 /* ================= Icons ================= */
 const IC={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
