@@ -9,7 +9,7 @@
 Get Clipboard
 If  Clipboard  contains  social-learning-unlock
      Text: done
-     Copy to Clipboard
+     Copy Text to Clipboard     (must copy the Text "done", not the Clipboard, or it never clears)
 Otherwise
      Open URLs: https://lillyeng.github.io/SocialLearning/#instagram
 End If

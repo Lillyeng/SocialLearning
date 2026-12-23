@@ -29,13 +29,14 @@ function landing(){view="start";chrome();
       <li>Tick <b>Is Opened</b> and <b>Run Immediately</b> <i class="ar">→</i> <b>Next</b></li>
       <li><b>New Blank Automation</b> <i class="ar">→</i> <b>Add Action</b> <i class="ar">→</i> search <b>Run Shortcut</b></li>
       <li>Tap the blue <b>Shortcut</b> word <i class="ar">→</i> <b>Social Learning – Instagram</b> <i class="ar">→</i> <b>Done</b></li>
+      <li>Open Instagram once and tap <b>Allow Always</b> each time iOS asks. It only asks the first time.</li>
      </ol></li>
    </ol>
-   <a class="cta go" id="first" href="#instagram-${track}">I'm set up. Show me a ${esc(TR[track].name)} puzzle</a>
+   <a class="cta go" id="first" href="#instagram-${track}">I'm set up. Show me ${/^[aeiou]/i.test(TR[track].name)?"an":"a"} ${esc(TR[track].name)} puzzle</a>
    <p class="skip"><a href="#${track}">Skip setup and browse the lessons</a></p>
    <details class="tips"><summary>Stuck?</summary>
     <p>No search bar? Tap <b>Add Action</b> (or <b>+</b>). The search box is at the top of the panel that slides up.</p>
-    <p>If it asks <b>Allow Paste?</b> the first time, tap <b>Allow Paste</b>. That's how the shortcut knows you've done your puzzle.</p>
+    <p>Tapped <b>Allow Once</b> by mistake? It will ask again next time. Tap <b>Allow Always</b> and it stops for good.</p>
     <p>Android: use a free app like MacroDroid. Trigger: Application Launched → Instagram. Action: Open Website → <code>${SITE}#instagram</code>.</p></details>
   </div>`;
   $("tasks").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.t;if(!k)return;

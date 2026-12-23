@@ -247,7 +247,7 @@ const PUZ=[[{"f":"7k/R7/8/8/8/8/8/1R4K1","s":["b1b8"],"e":1,"k":3},{"f":"6k1/5pp
 /* The shared iPhone shortcut (Shortcuts → Share → Copy iCloud Link). Empty until set. */
 /* The public site (GitHub Pages). Shown in instructions, e.g. for Android. */
 const SITE="https://lillyeng.github.io/SocialLearning/";
-const SHORTCUT="https://www.icloud.com/shortcuts/6e3b9530e2c848b6ba194f313c74b8c9";
+const SHORTCUT="https://www.icloud.com/shortcuts/24b7116c951645fc943a3e325fd0f5f4";
 const APPS={instagram:["Instagram","https://www.instagram.com/"],tiktok:["TikTok","https://www.tiktok.com/"],x:["X","https://x.com/"],facebook:["Facebook","https://www.facebook.com/"],snapchat:["Snapchat","https://www.snapchat.com/"],reddit:["Reddit","https://www.reddit.com/"],youtube:["YouTube","https://m.youtube.com/"]};
 
 /* Step builders. C = an idea card, T = a prompt to think through.
@@ -738,13 +738,14 @@ function landing(){view="start";chrome();
       <li>Tick <b>Is Opened</b> and <b>Run Immediately</b> <i class="ar">→</i> <b>Next</b></li>
       <li><b>New Blank Automation</b> <i class="ar">→</i> <b>Add Action</b> <i class="ar">→</i> search <b>Run Shortcut</b></li>
       <li>Tap the blue <b>Shortcut</b> word <i class="ar">→</i> <b>Social Learning – Instagram</b> <i class="ar">→</i> <b>Done</b></li>
+      <li>Open Instagram once and tap <b>Allow Always</b> each time iOS asks. It only asks the first time.</li>
      </ol></li>
    </ol>
-   <a class="cta go" id="first" href="#instagram-${track}">I'm set up. Show me a ${esc(TR[track].name)} puzzle</a>
+   <a class="cta go" id="first" href="#instagram-${track}">I'm set up. Show me ${/^[aeiou]/i.test(TR[track].name)?"an":"a"} ${esc(TR[track].name)} puzzle</a>
    <p class="skip"><a href="#${track}">Skip setup and browse the lessons</a></p>
    <details class="tips"><summary>Stuck?</summary>
     <p>No search bar? Tap <b>Add Action</b> (or <b>+</b>). The search box is at the top of the panel that slides up.</p>
-    <p>If it asks <b>Allow Paste?</b> the first time, tap <b>Allow Paste</b>. That's how the shortcut knows you've done your puzzle.</p>
+    <p>Tapped <b>Allow Once</b> by mistake? It will ask again next time. Tap <b>Allow Always</b> and it stops for good.</p>
     <p>Android: use a free app like MacroDroid. Trigger: Application Launched → Instagram. Action: Open Website → <code>${SITE}#instagram</code>.</p></details>
   </div>`;
   $("tasks").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.t;if(!k)return;
